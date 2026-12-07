@@ -1,0 +1,6 @@
+﻿article_id,run,severity,check,variable,message
+JVK-00289,1,error,exclusive_category,weather_event,"'General Extreme Weather' cannot be combined with ['Heavy Rainfall', 'Severe Convective Weather']"
+MDN-01700,1,error,exclusive_category,weather_event,'General Extreme Weather' cannot be combined with ['Tropical Cyclone']
+MDN-01635,1,error,duplicate_category,issue_frame,"duplicate labels ['Public safety', 'Public safety']"
+ODN-00238,1,error,exclusive_category,weather_event,"'General Extreme Weather' cannot be combined with ['Extreme Heat', 'Heavy Rainfall']"
+JDC-00035,1,error,exclusive_category,weather_event,'General Extreme Weather' cannot be combined with ['Heavy Rainfall']

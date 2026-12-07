@@ -1,0 +1,40 @@
+# Task: article screening (Include / Exclude) with Screening Criteria v2.3.
+#
+# instructions.md is the verbatim "SYSTEM / INSTRUCTIONS" payload of
+# news selection/Formal_News_Screening_Prompt_v1.1.md (criteria + 13 few-shot
+# examples), so the codebook is NOT re-rendered into the prompt
+# (render_codebook: false). Rule E1 (length) is applied in Python before any
+# API call (prefilter), exactly as the screening prompt requires.
+
+name: screening
+version: "1.1.0"            # = Formal News Screening Prompt v1.1
+description: "Include/Exclude screening with Screening Criteria v2.3 (prompt v1.1)."
+
+codebook: codebook.yaml
+instructions: instructions.md
+render_codebook: false
+output_instructions: null
+examples: null
+
+include_rationale: false
+include_uncertainty_flags: false
+
+user_template: |
+  Headline: {headline}
+
+  Full_Text:
+  {text}
+
+prefilter:
+  # E1: fewer than 100 non-whitespace characters in Full_Text (headline excluded)
+  min_nonspace_chars: 100
+  codes: {decision: "Exclude", reason: "E1: Full_Text has fewer than 100 non-whitespace characters (applied programmatically)."}
+
+data:
+  path: "rawdata/Merged_Deduplicated_9Newspapers_v2.3_Provisional.xlsx"   # identical copy of ../docs/news selection/
+  sheet: Merged_Final
+  id: Global_ID
+  headline: Headline
+  text: Full_Text
+  meta: [Region, Newspaper, Publication_Date]
+  strata: [Region, Newspaper]

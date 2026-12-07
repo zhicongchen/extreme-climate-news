@@ -1,0 +1,60 @@
+# Output Instructions
+
+Return the coding results for each news article as a single valid JSON object conforming to the provided JSON Schema.
+
+The output must contain three fields:
+
+- `global_id`: The original article identifier.
+- `codes`: Coding results for all 12 variables defined in the codebook.
+- `uncertainty_flags`: A list of variables for which a reliable coding decision could not be fully established.
+
+## 1. Coding Results
+
+Provide a coding result for every variable in the codebook. Use the exact field names and permitted category labels specified in the JSON Schema.
+
+### Multiple-response variables
+
+- Return an array of category labels.
+- Include all substantively supported categories, following the codebook's coding rules and category restrictions.
+- Preserve reliably identified categories even if other relevant information remains ambiguous.
+- If some relevant information cannot be reliably classified, retain the confirmed categories and include the variable in `uncertainty_flags`.
+- If no category can be reliably determined, use `["Unclear"]` when permitted by the codebook; otherwise return `null` and flag the variable.
+- Do not use an absence category merely because the available information is ambiguous.
+
+### Single-response variables
+
+- Return one permitted category label according to the codebook.
+- Distinguish absence of information, non-applicability, and uncertainty.
+- Use `"Unclear"` when the codebook permits it and a reliable classification cannot be made.
+- If no reliable classification is possible and the codebook does not provide an applicable uncertainty category, return `null` and flag the variable.
+
+### Count variables
+
+- Return a non-negative integer.
+- Count all qualifying mentions according to the codebook, including repeated references when specified.
+- Return `0` when no qualifying mentions are identified.
+- Return `null` if a reliable count cannot be established, and flag the variable.
+- Do not estimate or invent counts.
+
+## 2. Uncertainty Flags
+
+Use `uncertainty_flags` to record variables with unresolved coding uncertainty.
+
+- Include a variable when its coding result is `"Unclear"`, `["Unclear"]`, or `null`.
+- Include a multiple-response variable when some categories are reliably identified but other relevant information cannot be reliably classified.
+- Preserve all reliably identified categories when recording uncertainty.
+- Do not flag a variable solely because relevant information is absent or a permitted non-applicability category is selected.
+- Use only the exact variable field names defined in the JSON Schema.
+- List each variable at most once.
+- Return an empty array (`[]`) when no unresolved uncertainty is identified.
+
+Uncertainty flags are diagnostic indicators for coding quality assessment. They do not constitute additional research variables and do not automatically require individual human review.
+
+## 3. Output Requirements
+
+- Return all 12 coding variables.
+- Follow the exact field names, category labels, and data types in the JSON Schema.
+- Do not introduce additional coding categories or research variables.
+- Use `null` only when a reliable coding result cannot be established and no applicable category is available.
+- Return only the JSON object, without Markdown formatting, additional explanations, or commentary.
+- Preserve the supplied `global_id` exactly.

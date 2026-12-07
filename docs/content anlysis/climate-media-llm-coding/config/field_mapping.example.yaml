@@ -1,0 +1,32 @@
+# Example explicit field mapping for the climate media pipeline.
+#
+# Copy this file, edit the column names to match your dataset, and pass it to
+# the CLI with --mapping-config. Fields you leave out are auto-detected from a
+# built-in candidate list (see src/climate_media/config.py).
+#
+# Keys are the standardized field names:
+#   article_id        (required) unique article identifier
+#   text              (required) full article body text
+#   outlet            (optional) newspaper / outlet
+#   region            (optional) region (e.g. 香港 / 澳门 / 深圳)
+#   title             (optional) headline
+#   publication_date  (optional) publication date
+#   url               (optional) source URL
+
+mapping:
+  # article_id: "文章编号"
+  # text: "正文"
+  # outlet: "报纸名称"
+  # region: "地区"
+  # title: "标题"
+  # publication_date: "发布日期"
+  # url: "原文链接"
+
+# Optional: override the candidate column names used for auto-detection.
+# Only the fields listed here are overridden; other candidates keep their
+# defaults.
+# candidates:
+#   text: ["正文", "文章内容", "content"]
+
+# Prefix added to standardized columns in the normalized dataset export.
+column_prefix: "std_"

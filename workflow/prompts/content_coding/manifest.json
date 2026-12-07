@@ -1,0 +1,20 @@
+{
+  "task": "content_coding",
+  "task_version": "1.0.0",
+  "codebook_version": "0.4",
+  "prompt_sha256": "66f42e614ff8a9d9fa46f59d2c8ee10c37628fef8f14467196c9fe53188953f0",
+  "created": "2026-12-07T16:25:32",
+  "upstream": {
+    "source_git_head": "0b0fe9a",
+    "snapshot_date": "2026-12-04",
+    "upstream_prompt_version": "0.3.0"
+  },
+  "n_articles": 1476,
+  "tokens_estimate": {
+    "static_prefix_per_request": 3570,
+    "article_mean": 728.9,
+    "article_max": 20994,
+    "input_total_all_articles": 6345147,
+    "output_per_request_rough": 900
+  }
+}

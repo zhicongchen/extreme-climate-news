@@ -1,0 +1,318 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global_id": {
+      "type": "string",
+      "description": "Exact Global_ID supplied in the input article. The application must independently verify this matches the request."
+    },
+    "rationale": {
+      "type": "object",
+      "properties": {
+        "weather_event": {
+          "type": "string"
+        },
+        "issue_frame": {
+          "type": "string"
+        },
+        "climate_change_linkage": {
+          "type": "string"
+        },
+        "political_actor_mentions": {
+          "type": "string"
+        },
+        "policy_document_mentions": {
+          "type": "string"
+        },
+        "news_sources": {
+          "type": "string"
+        },
+        "affected_groups": {
+          "type": "string"
+        },
+        "impact_domains": {
+          "type": "string"
+        },
+        "risk_severity": {
+          "type": "string"
+        },
+        "response_type": {
+          "type": "string"
+        },
+        "response_efficacy": {
+          "type": "string"
+        },
+        "news_tone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "weather_event",
+        "issue_frame",
+        "climate_change_linkage",
+        "political_actor_mentions",
+        "policy_document_mentions",
+        "news_sources",
+        "affected_groups",
+        "impact_domains",
+        "risk_severity",
+        "response_type",
+        "response_efficacy",
+        "news_tone"
+      ],
+      "additionalProperties": false,
+      "description": "Brief justification per variable, written before the codes. Not a coding result."
+    },
+    "codes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "weather_event": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "Tropical Cyclone",
+              "Heavy Rainfall",
+              "Extreme Heat",
+              "Extreme Cold",
+              "Severe Convective Weather",
+              "Drought",
+              "Flooding",
+              "Storm Surge",
+              "Other",
+              "General Extreme Weather",
+              "Unclear"
+            ]
+          },
+          "description": "Substantively discussed extreme weather event or hazard categories; follow the codebook including General Extreme Weather exclusivity. Return null only if no reliable category can be assigned and no codebook uncertainty category is available."
+        },
+        "issue_frame": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "Environmental",
+              "Public health",
+              "Public safety",
+              "Economic",
+              "Governance",
+              "Morality",
+              "Scientific",
+              "Other",
+              "Unclear"
+            ]
+          },
+          "description": "Substantively presented issue frames; do not infer frames from incidental mentions. Return null only if no reliable category can be assigned and no codebook uncertainty category is available."
+        },
+        "climate_change_linkage": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "Not Mentioned",
+            "Mentioned Only",
+            "General linkage",
+            "Explicit attribution",
+            "Contested attribution",
+            "Unclear",
+            null
+          ],
+          "description": "Strongest climate-change linkage clearly presented by the article. Use null only when a reliable classification is impossible and no applicable codebook uncertainty category exists."
+        },
+        "political_actor_mentions": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of mentions of qualifying political actors or government officials, including qualifying pronoun references and repetitions. Use 0 when none qualify; null only if a reliable count cannot be established. Non-negativity is checked by Python."
+        },
+        "policy_document_mentions": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of explicit mentions of identifiable policy documents and qualifying repeated references; no name extraction. Use 0 when none qualify; null only if a reliable count cannot be established. Non-negativity is checked by Python."
+        },
+        "news_sources": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "Government",
+              "Politicians",
+              "News Media",
+              "Public Institutions",
+              "Scientific Experts",
+              "Industry Representatives",
+              "Public Figures",
+              "Ordinary Citizens",
+              "Civil Society Organizations",
+              "Other",
+              "No Identifiable Source"
+            ]
+          },
+          "description": "Types of sources explicitly quoted, cited, or attributed in the article. Return null only if no reliable category can be assigned and no codebook uncertainty category is available."
+        },
+        "affected_groups": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "General public",
+              "Older adults",
+              "Children",
+              "Workers",
+              "Low-income populations",
+              "People with health conditions",
+              "Other",
+              "No specific group identified",
+              "Unclear"
+            ]
+          },
+          "description": "Population groups explicitly portrayed as affected or at risk. Return null only if no reliable category can be assigned and no codebook uncertainty category is available."
+        },
+        "impact_domains": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "Health",
+              "Economic",
+              "Infrastructure",
+              "Environmental",
+              "Agriculture",
+              "Social",
+              "Other",
+              "No substantive impact discussed",
+              "Unclear"
+            ]
+          },
+          "description": "Domains explicitly portrayed as affected or at risk. Return null only if no reliable category can be assigned and no codebook uncertainty category is available."
+        },
+        "risk_severity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "Limited",
+            "Moderate",
+            "Severe",
+            "Not Evaluated",
+            "Unclear",
+            null
+          ],
+          "description": "Severity of extreme weather impacts or risks as portrayed in the article, not inferred objective severity. Use null only when a reliable classification is impossible and no applicable codebook uncertainty category exists."
+        },
+        "response_type": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "Risk assessment",
+              "Risk reduction",
+              "Early warning",
+              "Preparedness",
+              "Emergency Response",
+              "Recovery",
+              "Other",
+              "No response discussed",
+              "Unclear"
+            ]
+          },
+          "description": "Types of measures discussed to address extreme weather or climate-related risk. Return null only if no reliable category can be assigned and no codebook uncertainty category is available."
+        },
+        "response_efficacy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "Positive",
+            "Negative",
+            "Mixed",
+            "Not Evaluated",
+            "Not Applicable",
+            "Unclear",
+            null
+          ],
+          "description": "Portrayal of effectiveness of measures to reduce extreme weather risks or impacts. Use null only when a reliable classification is impossible and no applicable codebook uncertainty category exists."
+        },
+        "news_tone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "Negative",
+            "Neutral / Mixed",
+            "Positive",
+            null
+          ],
+          "description": "Predominant evaluative tone of the article. Use null only when a reliable classification is impossible and no applicable codebook uncertainty category exists."
+        }
+      },
+      "required": [
+        "weather_event",
+        "issue_frame",
+        "climate_change_linkage",
+        "political_actor_mentions",
+        "policy_document_mentions",
+        "news_sources",
+        "affected_groups",
+        "impact_domains",
+        "risk_severity",
+        "response_type",
+        "response_efficacy",
+        "news_tone"
+      ]
+    },
+    "uncertainty_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "weather_event",
+          "issue_frame",
+          "climate_change_linkage",
+          "political_actor_mentions",
+          "policy_document_mentions",
+          "news_sources",
+          "affected_groups",
+          "impact_domains",
+          "risk_severity",
+          "response_type",
+          "response_efficacy",
+          "news_tone"
+        ]
+      },
+      "description": "Diagnostic field listing variables with unresolved coding uncertainty. It is not an additional research variable or mandatory human-review queue."
+    }
+  },
+  "required": [
+    "global_id",
+    "rationale",
+    "codes",
+    "uncertainty_flags"
+  ]
+}

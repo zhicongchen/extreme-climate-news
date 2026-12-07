@@ -1,0 +1,27 @@
+# Provenance of the files in this folder (written by `python run.py check-upstream --update`).
+source_repo: ../docs/content anlysis/climate-media-llm-coding   # relative to workflow/
+source_git_head: 0b0fe9a
+note: 'Verbatim read-only snapshots. At snapshot time these files were untracked in
+  the source repo, so they are pinned by SHA-256, not by commit. Do not edit here:
+  change them upstream, then run `python run.py check-upstream --update`.'
+snapshot_date: '2026-12-04'
+upstream_prompt_version: 0.3.0
+files:
+  codebook_v0.4_pilot.md:
+    source: codebook/codebook_v0.4_pilot.md
+    sha256: 7fe948f7644704028638de3da24874b90c3c57527664ca6a4179b28c634f20cc
+  system_instructions.txt:
+    source: prompts/system_instructions.txt
+    sha256: 9f7ff628844fd8e345547a0d253328138a76f28ac210dc8623d8dfbb8e1222ef
+  output_instructions.txt:
+    source: prompts/output_instructions.txt
+    sha256: d04fb14ba7e9e6c62482cb143fbf5a52425582dfc4dd6d96a1e39d85c1043162
+  prompt_template.txt:
+    source: prompts/prompt_template.txt
+    sha256: 5a16ca1629383fc6e5836092fe9ab163d72b931e5f3735e0b6ed99bc54f79f10
+  prompt_config.yaml:
+    source: prompts/prompt_config.yaml
+    sha256: 0bef313eae23cd55730bed802dd41be491a69dee8fe23daff6a4dd5168bd62f4
+  coding_output.schema.json:
+    source: schemas/coding_output.schema.json
+    sha256: ecfae78fd9dabdd7ef3f6f555976c68c5f37426ed7409cb621e3cb488918b0ad

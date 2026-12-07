@@ -1,0 +1,30 @@
+# Global settings. Task-specific settings live in tasks/<task>/task.yaml.
+
+openai:
+  # Pin a DATED snapshot where one exists (the model actually used is also
+  # recorded per article in results.jsonl -> "model"). GPT-6 models
+  # (gpt-6-luna / gpt-6-sol / gpt-6-astra) only have undated ids.
+  model: gpt-6-luna
+  temperature: 0              # not sent to reasoning models (see prefixes below)
+  top_p: null
+  seed: 20261202              # best-effort determinism
+  reasoning_effort: null      # reasoning models only. GPT-6: none | low | medium | high | xhigh | max
+                              # (Astra has no `none`); null = the model's default (medium for Luna/Sol)
+  reasoning_model_prefixes: [o1, o3, o4, gpt-5, gpt-6]   # these get reasoning_effort, not temperature/top_p
+  max_completion_tokens: 16000   # includes hidden reasoning tokens; too low a cap truncates the JSON
+  max_workers: 4              # parallel requests in `code` (sync) mode
+  timeout: 600               # seconds per request; reasoning at higher effort can be slow
+  max_retries: 5              # SDK retries with exponential backoff (429 / 5xx)
+  extra_body: {}              # any additional chat.completions parameters
+
+paths:                        # relative to workflow/; all git-ignored (they contain article text)
+  runs: runs                  # one folder per --run-name
+  prompts: prompts            # build-prompt output
+  samples: samples            # `sample` output (ids + human coding sheets)
+  validation: validation      # `validate` reports
+
+validation:
+  acceptable: 0.80            # Krippendorff (2004): alpha >= .800 -> reliable
+  tentative: 0.667            # .667 <= alpha < .800 -> tentative conclusions only
+  bootstrap: 1000             # resamples for 95% CIs (0 = off)
+  seed: 42

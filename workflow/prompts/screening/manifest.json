@@ -1,0 +1,20 @@
+{
+  "task": "screening",
+  "task_version": "1.1.0",
+  "codebook_version": "2.3",
+  "prompt_sha256": "26662dd90e5072be90143eeb0c33a31b237b1a488125ed50dc296b99ddb6cfab",
+  "created": "2026-12-07T19:05:45",
+  "upstream": {
+    "source_git_head": null,
+    "snapshot_date": null,
+    "upstream_prompt_version": null
+  },
+  "n_articles": 7212,
+  "tokens_estimate": {
+    "static_prefix_per_request": 16916,
+    "article_mean": 833.3,
+    "article_max": 23519,
+    "input_total_all_articles": 128007728,
+    "output_per_request_rough": 250
+  }
+}

@@ -1,0 +1,58 @@
+# Task: full-text content analysis of included news articles.
+#
+# Built on content anlysis/climate-media-llm-coding but runs independently:
+#   * original/ holds VERBATIM snapshots of that project's codebook, system
+#     instructions, output instructions, prompt template and JSON schema
+#     (provenance + SHA-256 in original/UPSTREAM.yaml). Nothing in that project
+#     is imported or modified. `python run.py check-upstream` reports drift.
+#   * the input data is that project's Phase 1 normalized dataset, so every
+#     result carries its stable Include_ID (INC-0001 ...).
+#
+# `version` is THIS workflow's prompt version (upstream prompt_version is
+# recorded separately). Bump it whenever anything that reaches the model
+# changes: upstream snapshots, additions/, examples.yaml, user_template.
+
+name: content_coding
+version: "1.0.0"
+description: "Multi-dimensional coding of extreme-weather news (12 variables, codebook v0.4)."
+
+# --- prompt parts (system message, in this order) -------------------------
+instructions: original/system_instructions.txt        # verbatim
+codebook_text: original/codebook_v0.4_pilot.md        # embedded verbatim
+output_instructions: original/output_instructions.txt # verbatim
+additions: [additions/rationale.md]                   # appended only if include_rationale
+examples: examples.yaml                               # few-shot user/assistant turns (empty = zero-shot)
+
+# --- output contract -------------------------------------------------------
+schema: original/coding_output.schema.json  # upstream schema used as-is (rationale inserted if enabled)
+output_id_field: global_id                  # as in the upstream schema
+codebook: codebook.yaml                     # structured copy for QC, coding sheets, reliability;
+                                            # checked against the schema + codebook text at load
+include_rationale: true
+include_uncertainty_flags: true
+
+# User message = the ARTICLE section of original/prompt_template.txt. It is
+# sent separately from the (identical-for-every-article) system message so
+# OpenAI's prompt caching can reuse the long prefix.
+user_template: |
+  ===== ARTICLE =====
+
+  Article ID: {article_id}
+  Headline: {headline}
+
+  Full text:
+  {text}
+
+# --- data: climate-media-llm-coding Phase 1 output ---------------------------
+data:
+  path: "../docs/content anlysis/climate-media-llm-coding/data/processed/Included articles_1475_normalized.csv"
+  id: std_article_id          # = Global_ID
+  headline: std_title
+  text: std_text
+  meta: [std_include_id, std_region, std_outlet, std_publication_date]
+  rename: {std_include_id: include_id, std_region: region, std_outlet: outlet, std_publication_date: publication_date}
+  strata: [region, outlet]
+  # Without the Phase 1 output, read the screening workbook directly instead:
+  #   path: "../docs/news selection/Included_Articles_1476_With_Policies.xlsx"
+  #   id: Global_ID / headline: Headline / text: Full_Text
+  #   meta: [Region, Newspaper, Publication_Date]  rename: {}  strata: [Region, Newspaper]

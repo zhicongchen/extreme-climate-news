@@ -1,0 +1,268 @@
+# Machine-readable codebook for LLM-assisted content analysis.
+#
+# Structured transcription of original/codebook_v0.4_pilot.md (from
+# content anlysis/climate-media-llm-coding). The model reads the Markdown
+# codebook VERBATIM (task.yaml: codebook_text) and is constrained by the
+# upstream JSON schema; this file adds what those cannot express, for:
+#   * post-hoc quality checks              (codes/qc.py)
+#   * the human coding sheets              (codes/human.py)
+#   * reliability metrics                  (codes/reliability.py)
+#   * the prompt/schema, only for tasks without codebook_text / schema files
+# At load time every variable id and category label here is checked against
+# the upstream schema and codebook text; a mismatch stops the run.
+#
+# Variable fields
+#   id            JSON field name (do not change once coding has started)
+#   type          single | multi | count | text
+#   level         measurement level for Krippendorff's alpha (nominal | ordinal | interval | ratio)
+#   categories    list of {label, definition?, exclusive_with?}
+#                 exclusive_with: "all" -> label must appear alone (multi-response only)
+#                                 [labels] -> label cannot co-occur with these labels
+#   uncertainty   label used for "cannot be determined" (flagged in uncertainty_flags)
+#   rules         decision rules shown to the model verbatim
+#
+# Bump `version` whenever wording, categories or rules change.
+
+name: "Codebook: Media Coverage of Extreme Weather"
+version: "0.4"
+status: "Pilot draft (v0.4). Coding rules are subject to researcher-approved revisions after pilot testing."
+
+general_instructions:
+  - "The primary unit of analysis is the individual news article. Unless a variable specifies otherwise, read the full article, including the headline and sub-headline."
+  - "Code only information stated or clearly supported by the article. Do not infer causal relationships, responsibility, vulnerability, risk, or solutions from outside knowledge."
+  - "Statements made by journalists and statements attributed to sources both count unless a variable explicitly distinguishes source or evidence type."
+  - "Variables marked as multiple response may receive more than one code. Categories within single-response variables are mutually exclusive unless otherwise stated. For count variables, record the number of qualifying mentions according to the coding rules."
+  - "Use “Other” only when a relevant category is present but not represented in the codebook. Record the specific content in coder notes. Use “Unclear” only when the article contains relevant information but the category cannot be determined."
+  - "During pilot coding, record difficult or borderline cases. Decision rules will be revised after coder comparison and discussion."
+
+variables:
+
+  # ------------------------------------------------------------------ A
+  - id: weather_event
+    number: 1
+    section: "A. Weather Event Type"
+    label: "Weather event"
+    type: multi
+    question: "Which types of extreme weather events or hazards are substantively discussed in the article?"
+    uncertainty: Unclear
+    categories:
+      - {label: "Tropical Cyclone"}
+      - {label: "Heavy Rainfall"}
+      - {label: "Extreme Heat"}
+      - {label: "Extreme Cold"}
+      - {label: "Severe Convective Weather"}
+      - {label: "Drought"}
+      - {label: "Flooding"}
+      - {label: "Storm Surge"}
+      - {label: "Other"}
+      - label: "General Extreme Weather"
+        exclusive_with: ["Tropical Cyclone", "Heavy Rainfall", "Extreme Heat", "Extreme Cold", "Severe Convective Weather", "Drought", "Flooding", "Storm Surge"]
+      - {label: "Unclear", exclusive_with: all}
+    rules:
+      - "Code all substantively discussed weather event types."
+      - "Select General Extreme Weather only when the article substantively discusses extreme weather, but no specific event type can be identified."
+      - "General Extreme Weather is mutually exclusive with all specific weather event categories."
+      - "Use Unclear when the information is insufficient or ambiguous for a reliable coding decision."
+
+  # ------------------------------------------------------------------ B
+  - id: issue_frame
+    number: 2
+    section: "B. Issue Frames"
+    label: "Issue frame (adapted from Feldman & Hart, 2018)"
+    type: multi
+    question: "Which issue frames are substantively used in the article?"
+    uncertainty: Unclear
+    categories:
+      - {label: "Environmental", definition: "Emphasizes the implications of extreme weather or climate change for the natural environment, ecosystems, and ecological conditions."}
+      - {label: "Public health", definition: "Emphasizes implications for human health, illness, mortality, or public-health protection."}
+      - {label: "Public safety", definition: "Emphasizes threats to human safety, public security, or the continuity of essential societal functions."}
+      - {label: "Economic", definition: "Emphasizes economic losses, costs, business activity, employment, or economic consequences of responses."}
+      - {label: "Governance", definition: "Emphasizes governmental action, policy decisions, institutional arrangements, or political contestation."}
+      - {label: "Morality", definition: "Emphasizes fairness, human rights, labour rights, unequal burdens, or moral obligations."}
+      - {label: "Scientific", definition: "Emphasizes meteorological conditions, weather processes, forecasting, scientific explanations, or knowledge about extreme weather and climate risks."}
+      - {label: "Other"}
+      - {label: "Unclear", exclusive_with: all}
+    rules:
+      - "Code all substantively presented issue frames. Do not assign a frame solely because a related topic, actor, or institution is mentioned."
+
+  # ------------------------------------------------------------------ C
+  - id: climate_change_linkage
+    number: 3
+    section: "C. Climate Change Attribution"
+    label: "Climate change linkage (informed by Painter et al., 2020)"
+    type: single
+    question: "How, if at all, does the article connect the extreme-weather event to climate change?"
+    uncertainty: Unclear
+    categories:
+      - {label: "Not Mentioned", definition: "Climate change is not mentioned."}
+      - {label: "Mentioned Only", definition: "Climate change is mentioned, but no substantive linkage to extreme weather events or risks is established."}
+      - {label: "General linkage", definition: "Extreme weather events, trends, or risks are discussed in the context of climate change without attributing a specific event to climate change."}
+      - {label: "Explicit attribution", definition: "Climate change is explicitly presented as contributing to, intensifying, increasing the likelihood of, or otherwise influencing a specific extreme weather event."}
+      - {label: "Contested attribution", definition: "Substantive disagreement is presented over whether or how climate change influenced a specific extreme weather event."}
+      - {label: "Unclear"}
+    rules:
+      - "Code the strongest relationship clearly presented."
+
+  # ------------------------------------------------------------------ D
+  - id: political_actor_mentions
+    number: 4
+    section: "D. Politicization"
+    label: "Political actor mentions (adapted from Chinn et al., 2020; Hart et al., 2020)"
+    type: count
+    level: ratio
+    question: "How many times are political actors or identifiable government officials mentioned in the article?"
+    rules:
+      - "Count each mention of a political actor or government official, including references by name, official title, identifiable abbreviated title, or a pronoun that can be clearly linked to a previously identified actor."
+      - "Repeated mentions of the same actor are counted separately, including references in headlines, sub-headlines, article text, and image captions when available."
+      - "Official spokespersons and government officials identified by their institutional roles are included, even when their personal names are not provided."
+      - "Do not count references to government agencies or institutions alone, unless they explicitly refer to an individual official."
+      - "When a reference cannot be reliably attributed to a qualifying actor, flag the case for human review (add this variable to uncertainty_flags)."
+
+  - id: policy_document_mentions
+    number: 5
+    section: "D. Politicization"
+    label: "Policy document mentions"
+    type: count
+    level: ratio
+    question: "How many times are identifiable policy documents, laws, regulations, government plans, or official policy guidelines mentioned in the article?"
+    rules:
+      - "Count each explicit reference to an identifiable policy document, law, regulation, government plan, or official policy guideline."
+      - "Repeated references to the same document are counted separately, including clearly identifiable shortened references."
+      - "Do not count vague references to government policies or routine administrative announcements."
+
+  # ------------------------------------------------------------------ E
+  - id: news_sources
+    number: 6
+    section: "E. News Source"
+    label: "News sources (adapted from Li & Tan, 2025)"
+    type: multi
+    question: "Which types of sources are quoted, cited, or explicitly attributed as providing information or perspectives in the article?"
+    categories:
+      - {label: "Government"}
+      - {label: "Politicians"}
+      - {label: "News Media"}
+      - {label: "Public Institutions"}
+      - {label: "Scientific Experts"}
+      - {label: "Industry Representatives"}
+      - {label: "Public Figures"}
+      - {label: "Ordinary Citizens"}
+      - {label: "Civil Society Organizations"}
+      - {label: "Other"}
+      - {label: "No Identifiable Source", exclusive_with: all}
+    rules: []
+
+  # ------------------------------------------------------------------ F
+  - id: affected_groups
+    number: 7
+    section: "F. Impacts"
+    label: "Affected groups"
+    type: multi
+    question: "Which population groups are explicitly described as affected by or at risk from extreme weather events?"
+    uncertainty: Unclear
+    categories:
+      - {label: "General public"}
+      - {label: "Older adults"}
+      - {label: "Children"}
+      - {label: "Workers"}
+      - {label: "Low-income populations"}
+      - {label: "People with health conditions"}
+      - {label: "Other"}
+      - {label: "No specific group identified", exclusive_with: all}
+      - {label: "Unclear", exclusive_with: all}
+    rules: []
+
+  - id: impact_domains
+    number: 8
+    section: "F. Impacts"
+    label: "Impact domains"
+    type: multi
+    question: "Which domains are explicitly described as affected by or at risk from extreme weather events?"
+    uncertainty: Unclear
+    categories:
+      - {label: "Health"}
+      - {label: "Economic"}
+      - {label: "Infrastructure"}
+      - {label: "Environmental"}
+      - {label: "Agriculture"}
+      - {label: "Social"}
+      - {label: "Other"}
+      - {label: "No substantive impact discussed", exclusive_with: all}
+      - {label: "Unclear", exclusive_with: all}
+    rules: []
+
+  - id: risk_severity
+    number: 9
+    section: "F. Impacts"
+    label: "Risk severity"
+    type: single
+    question: "How severe are the impacts or risks of extreme weather portrayed in the article?"
+    uncertainty: Unclear
+    categories:
+      - {label: "Limited", definition: "The article portrays impacts or risks as minor, localized, manageable, or causing relatively limited disruption."}
+      - {label: "Moderate", definition: "The article portrays impacts or risks as substantial, affecting people, activities, or services to a meaningful extent, but without emphasizing extreme or widespread consequences."}
+      - {label: "Severe", definition: "The article emphasizes major threats to human life or safety, extensive damage, widespread disruption, or potentially catastrophic consequences."}
+      - {label: "Not Evaluated", definition: "The article does not substantively characterize the severity of extreme weather impacts or risks."}
+      - {label: "Unclear", definition: "Relevant severity information is present, but the level cannot be reliably determined."}
+    rules:
+      - "Assess the severity of extreme weather impacts or risks as portrayed in the article. Base the judgment on the article's descriptions and emphasis, rather than independently evaluating the objective severity of the weather event."
+
+  # ------------------------------------------------------------------ G
+  - id: response_type
+    number: 10
+    section: "G. Responses"
+    label: "Response type (informed by UNDRR, 2017)"
+    type: multi
+    question: "What types of measures to address extreme weather events or climate-related risks are discussed in the article?"
+    uncertainty: Unclear
+    categories:
+      - {label: "Risk assessment", definition: "Identifying or assessing extreme weather hazards and associated disaster risks."}
+      - {label: "Risk reduction", definition: "Measures intended to prevent or reduce existing or future disaster risks."}
+      - {label: "Early warning", definition: "Issuing or communicating warnings about impending extreme weather hazards."}
+      - {label: "Preparedness", definition: "Developing capacities and arrangements for effective disaster response."}
+      - {label: "Emergency Response", definition: "Immediate protective or relief actions before, during, or shortly after an extreme weather event."}
+      - {label: "Recovery", definition: "Restoring services, infrastructure, livelihoods, or other conditions following an extreme weather event."}
+      - {label: "Other"}
+      - {label: "No response discussed", exclusive_with: all}
+      - {label: "Unclear", exclusive_with: all}
+    rules: []
+
+  # ------------------------------------------------------------------ H
+  - id: response_efficacy
+    number: 11
+    section: "H. Efficacy and Tone"
+    label: "Response efficacy (adapted from Feldman et al., 2017)"
+    type: single
+    question: "How does the article portray the effectiveness of measures to reduce extreme weather risks or impacts?"
+    uncertainty: Unclear
+    categories:
+      - {label: "Positive", definition: "Measures are portrayed as effective or likely to reduce risks or impacts."}
+      - {label: "Negative", definition: "Measures are portrayed as ineffective, insufficient, or unlikely to reduce risks or impacts."}
+      - {label: "Mixed", definition: "Both positive and negative efficacy information is substantively presented."}
+      - {label: "Not Evaluated", definition: "Response measures are discussed, but their effectiveness is not assessed."}
+      - {label: "Not Applicable", definition: "No response measures are discussed."}
+      - {label: "Unclear"}
+    rules: []
+
+  - id: news_tone
+    number: 12
+    section: "H. Efficacy and Tone"
+    label: "News tone (adapted from Lengauer et al., 2012)"
+    type: single
+    question: "What is the predominant evaluative tone of the article in its coverage of extreme weather events and related issues?"
+    categories:
+      - {label: "Negative", definition: "Predominantly emphasizes adverse consequences, threats, failures, criticism, or deteriorating conditions."}
+      - {label: "Neutral / Mixed", definition: "Presents primarily factual information without a dominant positive or negative emphasis or presents both perspectives without either predominating."}
+      - {label: "Positive", definition: "Predominantly emphasizes successful responses, improvements, achievements, solutions, or favorable developments."}
+    rules:
+      - "Assess the predominant tone of the article as a whole. Consider the relative emphasis of positive and negative information rather than isolated expressions."
+
+# Cross-variable consistency rules. Checked after coding (codes/qc.py) and
+# reported as WARNINGS; they are not shown to the model unless you also add
+# them to a variable's `rules`.
+consistency_rules:
+  - description: "response_efficacy = Not Applicable  <=>  response_type = [No response discussed]"
+    if: {variable: response_type, equals: ["No response discussed"]}
+    then: {variable: response_efficacy, in: ["Not Applicable"]}
+  - description: "response_efficacy = Not Applicable requires response_type = [No response discussed]"
+    if: {variable: response_efficacy, in: ["Not Applicable"]}
+    then: {variable: response_type, equals: ["No response discussed"]}

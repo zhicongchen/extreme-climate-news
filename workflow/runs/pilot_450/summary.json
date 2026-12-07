@@ -1,0 +1,22 @@
+{
+  "n_records": 450,
+  "status": {
+    "ok": 448,
+    "prefiltered": 2
+  },
+  "models_returned": {
+    "gpt-6-luna": 448
+  },
+  "prompt_sha256": [
+    "26662dd90e5072be90143eeb0c33a31b237b1a488125ed50dc296b99ddb6cfab"
+  ],
+  "tokens": {
+    "prompt_tokens": 7998101,
+    "completion_tokens": 60881,
+    "cached_tokens": 7570404,
+    "reasoning_tokens": 37877
+  },
+  "qc": {
+    "error:id_mismatch": 448
+  }
+}

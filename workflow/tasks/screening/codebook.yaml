@@ -1,0 +1,21 @@
+# Output variables for the screening task. The criteria themselves live in
+# instructions.md (verbatim prompt v1.1); this file only defines the output.
+name: "Article Screening Criteria"
+version: "2.3"
+general_instructions: []
+variables:
+  - id: decision
+    number: 1
+    label: "Screening decision"
+    type: single
+    nullable: false
+    question: "Should the article be included in the study sample?"
+    categories:
+      - {label: "Include"}
+      - {label: "Exclude"}
+  - id: reason
+    number: 2
+    label: "Reason"
+    type: text
+    question: "One short English sentence giving the principal criterion."
+consistency_rules: []

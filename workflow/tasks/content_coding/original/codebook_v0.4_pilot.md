@@ -1,0 +1,292 @@
+<!-- Source: Codebook Draft_v4(1).docx. Faithful Markdown conversion for pilot coding. -->
+<!-- Status: PILOT DRAFT; research definitions are not finalized. -->
+
+# Codebook: Media Coverage of Extreme Weather
+
+**Status:** Pilot draft (v0.4). Coding rules are subject to researcher-approved revisions after pilot testing.
+
+## General Coding Instructions
+
+1. The primary unit of analysis is the individual news article. Unless a variable specifies otherwise, read the full article, including the headline and sub-headline.  
+
+2. Code only information stated or clearly supported by the article. Do not infer causal relationships, responsibility, vulnerability, risk, or solutions from outside knowledge.  
+
+3. Statements made by journalists and statements attributed to sources both count unless a variable explicitly distinguishes source or evidence type.  
+
+4. Variables marked as multiple response may receive more than one code. Categories within single-response variables are mutually exclusive unless otherwise stated. For count variables, record the number of qualifying mentions according to the coding rules.  
+
+5. Use “Other” only when a relevant category is present but not represented in the codebook. Record the specific content in coder notes. Use “Unclear” only when the article contains relevant information but the category cannot be determined.  
+
+6. During pilot coding, record difficult or borderline cases. Decision rules will be revised after coder comparison and discussion.  
+
+
+## A. Weather Event Type
+
+
+### 1. Weather event
+
+**Coding question:** Which types of extreme weather events or hazards are substantively discussed in the article?  
+
+**Coding format:** Multiple response.  
+
+**Categories:**
+
+- Tropical Cyclone
+- Heavy Rainfall
+- Extreme Heat
+- Extreme Cold
+- Severe Convective Weather
+- Drought
+- Flooding
+- Storm Surge
+- Other
+- General Extreme Weather
+- Unclear
+
+**Coding rules:**
+
+- Code all substantively discussed weather event types.
+- Select General Extreme Weather only when the article substantively discusses extreme weather, but no specific event type can be identified.
+- General Extreme Weather is mutually exclusive with all specific weather event categories.
+- Use Unclear when the information is insufficient or ambiguous for a reliable coding decision.
+
+## B. Issue Frames
+
+
+### 2. Issue Frame -Adapted from Feldman & Hart (2018)
+
+**Coding question:** Which issue frames are substantively used in the article?  
+
+**Coding format:** Multiple response  
+
+**Categories:**
+
+- Environmental
+- Public health
+- Public safety
+- Economic
+- Governance
+- Morality
+- Scientific
+- Other
+- Unclear
+
+| Category | Coding definition |
+| --- | --- |
+| Environmental | Emphasizes the implications of extreme weather or climate change for the natural environment, ecosystems, and ecological conditions. |
+| Public health | Emphasizes implications for human health, illness, mortality, or public-health protection. |
+| Public safety | Emphasizes threats to human safety, public security, or the continuity of essential societal functions. |
+| Economic | Emphasizes economic losses, costs, business activity, employment, or economic consequences of responses. |
+| Governance | Emphasizes governmental action, policy decisions, institutional arrangements, or political contestation. |
+| Morality | Emphasizes fairness, human rights, labour rights, unequal burdens, or moral obligations. |
+| Scientific | Emphasizes meteorological conditions, weather processes, forecasting, scientific explanations, or knowledge about extreme weather and climate risks. |
+
+**Code rules:** Code all substantively presented issue frames. Do not assign a frame solely because a related topic, actor, or institution is mentioned.
+
+
+## C. Climate Change Attribution
+
+
+### 3. Climate Change Linkage - Informed by Painter et al. (2020)
+
+**Coding question:** How, if at all, does the article connect the extreme-weather event to climate change?  
+
+**Coding format:** Single response. Code the strongest relationship clearly presented.  
+
+**Categories:**
+
+- Not Mentioned: Climate change is not mentioned.
+- Mentioned Only: Climate change is mentioned, but no substantive linkage to extreme weather events or risks is established.
+- General linkage: Extreme weather events, trends, or risks are discussed in the context of climate change without attributing a specific event to climate change.
+- Explicit attribution: Climate change is explicitly presented as contributing to, intensifying, increasing the likelihood of, or otherwise influencing a specific extreme weather event.
+- Contested attribution: Substantive disagreement is presented over whether or how climate change influenced a specific extreme weather event.
+- Unclear
+
+## D. Politicization
+
+
+### 4. Political Actor Mentions - Adapted from Chinn et al. (2020); Hart et al. (2020).
+
+**Coding question:** How many times are political actors or identifiable government officials mentioned in the article?  
+
+**Coding format:** Count.  
+
+**Coding rules:**
+
+- Count each mention of a political actor or government official, including references by name, official title, identifiable abbreviated title, or a pronoun that can be clearly linked to a previously identified actor.
+- Repeated mentions of the same actor are counted separately, including references in headlines, sub-headlines, article text, and image captions when available.
+- Official spokespersons and government officials identified by their institutional roles are included, even when their personal names are not provided.
+- Do not count references to government agencies or institutions alone, unless they explicitly refer to an individual official.
+- When a reference cannot be reliably attributed to a qualifying actor, flag the case for human review.
+
+### 5. Policy Document Mentions
+
+**Coding question:** How many times are identifiable policy documents, laws, regulations, government plans, or official policy guidelines mentioned in the article?  
+
+**Coding format:** Count.  
+
+**Coding rules:**
+
+- Count each explicit reference to an identifiable policy document, law, regulation, government plan, or official policy guideline. Repeated references to the same document are counted separately, including clearly identifiable shortened references. Do not count vague references to government policies or routine administrative announcements.
+
+## E. News Source
+
+
+### 6. News Sources - Adapted from Li & Tan (2025)
+
+**Coding question:** Which types of sources are quoted, cited, or explicitly attributed as providing information or perspectives in the article?  
+
+**Coding format:** Multiple response.  
+
+**Categories:**
+
+- Government
+- Politicians
+- News Media
+- Public Institutions
+- Scientific Experts
+- Industry Representatives
+- Public Figures
+- Ordinary Citizens
+- Civil Society Organizations
+- Other
+- No Identifiable Source
+
+## F. Impacts
+
+
+### 7. Affected Groups
+
+**Coding question:** Which population groups are explicitly described as affected by or at risk from extreme weather events?  
+
+**Coding format:** Multiple response.  
+
+**Categories:**
+
+- General public
+- Older adults
+- Children
+- Workers
+- Low-income populations
+- People with health conditions
+- Other
+- No specific group identified
+- Unclear
+
+### 8. Impact Domains
+
+**Coding question:** Which domains are explicitly described as affected by or at risk from extreme weather events?  
+
+**Coding format:** Multiple response.  
+
+**Categories:**
+
+- Health
+- Economic
+- Infrastructure
+- Environmental
+- Agriculture
+- Social
+- Other
+- No substantive impact discussed
+- Unclear
+
+### 9. Risk Severity
+
+**Coding question:** How severe are the impacts or risks of extreme weather portrayed in the article?  
+
+**Coding format:** Single response.  
+
+**Categories:**
+
+- Limited: Impacts or risks are portrayed as relatively minor or limited.
+- Moderate: Impacts or risks are portrayed as substantial but not extreme.
+- Severe: Impacts or risks are portrayed as highly serious, extensive, or potentially catastrophic.
+- Not Evaluated: The article does not substantively assess the severity of impacts or risks.
+- Unclear
+
+| Category | Coding definition |
+| --- | --- |
+| Limited | The article portrays impacts or risks as minor, localized, manageable, or causing relatively limited disruption. |
+| Moderate | The article portrays impacts or risks as substantial, affecting people, activities, or services to a meaningful extent, but without emphasizing extreme or widespread consequences. |
+| Severe | The article emphasizes major threats to human life or safety, extensive damage, widespread disruption, or potentially catastrophic consequences. |
+| Not Evaluated | The article does not substantively characterize the severity of extreme weather impacts or risks. |
+| Unclear | Relevant severity information is present, but the level cannot be reliably determined. |
+
+**Coding rule:** Assess the severity of extreme weather impacts or risks as portrayed in the article. Base the judgment on the article's descriptions and emphasis, rather than independently evaluating the objective severity of the weather event.
+
+
+## G. Responses
+
+
+### 10. Response Type - Informed by UNDRR (2017)
+
+**Coding question:** What types of measures to address extreme weather events or climate-related risks are discussed in the article?  
+
+**Coding format:** Multiple response.  
+
+**Categories:**
+
+- Risk assessment
+- Risk reduction
+- Early warning
+- Preparedness
+- Emergency Response
+- Recovery
+- Other
+- No response discussed
+- Unclear
+
+| Category | Coding definition |
+| --- | --- |
+| Risk assessment | Identifying or assessing extreme weather hazards and associated disaster risks. |
+| Risk reduction | Measures intended to prevent or reduce existing or future disaster risks. |
+| Early warning | Issuing or communicating warnings about impending extreme weather hazards. |
+| Preparedness | Developing capacities and arrangements for effective disaster response. |
+| Emergency Response | Immediate protective or relief actions before, during, or shortly after an extreme weather event. |
+| Recovery | Restoring services, infrastructure, livelihoods, or other conditions following an extreme weather event. |
+
+
+## H. Efficacy and Tone
+
+
+### 11. Response Efficacy - Adapted from Feldman et al. (2017).
+
+**Coding question:** How does the article portray the effectiveness of measures to reduce extreme weather risks or impacts?  
+
+**Coding format:** Single response.  
+
+**Categories:**
+
+- Positive: Measures are portrayed as effective or likely to reduce risks or impacts.
+- Negative: Measures are portrayed as ineffective, insufficient, or unlikely to reduce risks or impacts.
+- Mixed: Both positive and negative efficacy information is substantively presented.
+- Not Evaluated: Response measures are discussed, but their effectiveness is not assessed.
+- Not Applicable: No response measures are discussed.
+- Unclear
+
+### 12. News Tone — Adapted from Lengauer et al. (2012)
+
+**Coding question:** What is the predominant evaluative tone of the article in its coverage of extreme weather events and related issues?  
+
+**Coding format:** Single response.  
+
+**Categories:**
+
+- Negative: Predominantly emphasizes adverse consequences, threats, failures, criticism, or deteriorating conditions.
+- Neutral / Mixed: Presents primarily factual information without a dominant positive or negative emphasis or presents both perspectives without either predominating.
+- Positive: Predominantly emphasizes successful responses, improvements, achievements, solutions, or favorable developments.
+
+**Coding rule:** Assess the predominant tone of the article as a whole. Consider the relative emphasis of positive and negative information rather than isolated expressions.
+
+
+## References
+
+- Chinn, S., Hart, P. S., & Soroka, S. (2020). Politicization and polarization in climate change news content, 1985–2017. Science Communication, 42(1), 112–129.
+- Feldman, L., & Hart, P. S. (2018). Broadening exposure to climate change news? How framing and political orientation interact to influence selective exposure. Journal of Communication, 68(3), 503–524.
+- Feldman, L., Hart, P. S., & Milosevic, T. (2017). Polarizing news? Representations of threat and efficacy in leading US newspapers’ coverage of climate change. Public Understanding of Science, 26(4), 481–497.
+- Hart, P. S., Chinn, S., & Soroka, S. (2020). Politicization and polarization in COVID-19 news coverage. Science Communication, 42(5), 679–697.
+- Lengauer, G., Esser, F., & Berganza, R. (2012). Negativity in political news: A review of concepts, operationalizations and key findings. Journalism, 13(2), 179-202.
+- Li, X., & Tan, X. (2025). Framing government during COVID-19 pandemic: Comparing Sino-US newspapers in issue attention cycle and hierarchical government representation. Humanities and Social Sciences Communications, 12, Article 1917.
+- Painter, J., Osaka, S., Ettinger, J., & Walton, P. (2020). Blaming climate change? How Indian mainstream media covered two extreme weather events in 2015. Global Environmental Change, 63, Article 102119.
+- United Nations Office for Disaster Risk Reduction. (2017). Sendai framework terminology on disaster risk reduction.

@@ -1,0 +1,22 @@
+{
+  "n_records": 60,
+  "status": {
+    "ok": 60
+  },
+  "models_returned": {
+    "gpt-4.1-2025-04-14": 60
+  },
+  "prompt_sha256": [
+    "66f42e614ff8a9d9fa46f59d2c8ee10c37628fef8f14467196c9fe53188953f0"
+  ],
+  "tokens": {
+    "prompt_tokens": 323391,
+    "completion_tokens": 31473,
+    "cached_tokens": 208384,
+    "reasoning_tokens": 0
+  },
+  "qc": {
+    "error:exclusive_category": 4,
+    "error:duplicate_category": 1
+  }
+}

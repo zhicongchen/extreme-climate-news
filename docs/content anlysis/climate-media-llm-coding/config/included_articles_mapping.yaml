@@ -1,0 +1,16 @@
+# Explicit field mapping for the real research dataset:
+#   "Included articles_1475.xlsx"
+#
+# The source columns are unambiguous; this file pins the mapping so it is
+# reproducible and independent of auto-detection.
+
+mapping:
+  article_id: "Global_ID"
+  text: "Full_Text"
+  outlet: "Newspaper"
+  region: "Region"
+  title: "Headline"
+  publication_date: "Publication_Date"
+  # url: ""           # no URL column exists in this dataset
+
+column_prefix: "std_"

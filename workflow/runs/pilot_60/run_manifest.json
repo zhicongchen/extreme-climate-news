@@ -1,0 +1,41 @@
+{
+  "task": "content_coding",
+  "task_version": "1.0.0",
+  "codebook_version": "0.4",
+  "prompt_sha256": "66f42e614ff8a9d9fa46f59d2c8ee10c37628fef8f14467196c9fe53188953f0",
+  "upstream": {
+    "source_repo": "../docs/content anlysis/climate-media-llm-coding",
+    "source_git_head": "0b0fe9a",
+    "snapshot_date": "2026-12-04",
+    "upstream_prompt_version": "0.3.0",
+    "files_sha256": {
+      "codebook_v0.4_pilot.md": "7fe948f7644704028638de3da24874b90c3c57527664ca6a4179b28c634f20cc",
+      "system_instructions.txt": "9f7ff628844fd8e345547a0d253328138a76f28ac210dc8623d8dfbb8e1222ef",
+      "output_instructions.txt": "d04fb14ba7e9e6c62482cb143fbf5a52425582dfc4dd6d96a1e39d85c1043162",
+      "prompt_template.txt": "5a16ca1629383fc6e5836092fe9ab163d72b931e5f3735e0b6ed99bc54f79f10",
+      "prompt_config.yaml": "0bef313eae23cd55730bed802dd41be491a69dee8fe23daff6a4dd5168bd62f4",
+      "coding_output.schema.json": "ecfae78fd9dabdd7ef3f6f555976c68c5f37426ed7409cb621e3cb488918b0ad"
+    }
+  },
+  "model": "gpt-4.1",
+  "openai_config": {
+    "model": "gpt-4.1",
+    "temperature": 0,
+    "top_p": null,
+    "seed": 20261202,
+    "reasoning_effort": null,
+    "reasoning_model_prefixes": [
+      "o1",
+      "o3",
+      "o4",
+      "gpt-5",
+      "gpt-6"
+    ],
+    "max_completion_tokens": 16000,
+    "max_workers": 4,
+    "timeout": 600,
+    "max_retries": 5,
+    "extra_body": {}
+  },
+  "created": "2026-12-07T08:25:48+00:00"
+}

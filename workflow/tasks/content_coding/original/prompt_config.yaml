@@ -1,0 +1,11 @@
+# Phase 2A prompt builder configuration.
+#
+# `prompt_version` is a software version for the generic prompt template and the
+# component files in this directory. Bump it whenever the template or the
+# system-instructions / examples / output-instructions files change, so that
+# every assembled prompt records which prompt version produced it.
+#
+# Note: the codebook version is NOT stored here. It is read from the codebook
+# file itself (its filename or a `vX.Y` marker in its text) so that a single
+# source of truth is maintained.
+prompt_version: "0.3.0"

@@ -1,0 +1,21 @@
+{{system_instructions}}
+
+===== CODEBOOK =====
+
+{{codebook}}
+
+===== CODING EXAMPLES =====
+
+{{examples}}
+
+===== ARTICLE =====
+
+Article ID: {{article_id}}
+Headline: {{headline}}
+
+Full text:
+{{text}}
+
+===== OUTPUT INSTRUCTIONS =====
+
+{{output_instructions}}
