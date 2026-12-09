@@ -1,0 +1,22 @@
+{
+  "n_records": 450,
+  "status": {
+    "ok": 448,
+    "prefiltered": 2
+  },
+  "models_returned": {
+    "gpt-6.1-terra": 448
+  },
+  "prompt_sha256": [
+    "26662dd90e5072be90143eeb0c33a31b237b1a488125ed50dc296b99ddb6cfab"
+  ],
+  "tokens": {
+    "prompt_tokens": 7998101,
+    "completion_tokens": 37686,
+    "cached_tokens": 7587378,
+    "reasoning_tokens": 16164
+  },
+  "qc": {
+    "error:id_mismatch": 448
+  }
+}

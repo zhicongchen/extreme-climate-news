@@ -7,23 +7,28 @@ Works on the folder it sits in, so it needs no API access and no run name.
 
 Reads  input_cases.csv  (article_id, Sample_ID, Human_Decision, AI_Decision, Agreement,
 AI_Exclusion_Criterion, in_pilot_97; built from Human_AI_Screening_Comparison_450.xlsx) and
-coded.csv in this folder, and writes merged_results.csv:
+the coded.csv of every model run listed in MODEL_RUNS (one subfolder per model: gpt6_luna/,
+gpt6_1_terra/, gpt6_1_sol/, ...), and writes merged_results.csv and reliability_alpha.csv here:
 
 The gpt6_luna ratings of the 97 cases in in_pilot_97 come from the earlier pilot_97_disagreement
-run (same prompt hash and model); the other 353 were coded later into the same results.jsonl.
+run (same prompt hash and model); the other 353 were coded later into gpt6_luna/results.jsonl.
+Other models were run on all 450 with the same prompt, e.g.
+    python run.py code --task screening --ids-file runs/pilot_450/ids_450.csv \
+        --run-name pilot_450/gpt6_1_terra --model gpt-6.1-terra
 
-    article_id, sample_id, human, gpt_chat, gpt6_luna       <- ratings, Include = 1 / Exclude = 0
-    *_label columns, gpt6_luna_reason, gpt6_luna_status, metadata   <- for reading, not for alpha
+    article_id, sample_id, human, gpt_chat, gpt6_luna, gpt6_1_terra, gpt6_1_sol   <- ratings, Include = 1 / Exclude = 0
+    *_label columns, <model>_reason, <model>_status, metadata          <- for reading, not for alpha
 
-The three rating columns are ready for Krippendorff's alpha (nominal) or Cronbach's alpha
-(treat Include/Exclude as 1/0). Rows the new run could not code have an empty gpt6_luna.
-Also writes reliability_alpha.csv: Krippendorff's alpha (nominal) and Cronbach's alpha
-(raters as items) per rater pair and for all three, with bootstrap 95% CIs, for all 450 cases
-and for the subsets in_pilot_97 = 1 / 0.
+The rating columns are ready for Krippendorff's alpha (nominal) or Cronbach's alpha
+(treat Include/Exclude as 1/0). Rows a model run could not code are empty in its column; a model
+whose run folder does not exist yet is skipped. Also writes reliability_alpha.csv: Krippendorff's
+alpha (nominal) and Cronbach's alpha (raters as items) for every rater pair, for
+human + gpt_chat + gpt6_luna, and for all raters, with bootstrap 95% CIs, over all 450 cases.
 """
 from __future__ import annotations
 
 import argparse
+import itertools
 import sys
 from pathlib import Path
 
@@ -39,7 +44,8 @@ from codes.metrics import krippendorff_alpha  # noqa: E402
 
 CODE = {"Include": 1, "Exclude": 0}
 N_BOOT = 1000
-COMBOS = [("human", "gpt_chat"), ("human", "gpt6_luna"), ("gpt_chat", "gpt6_luna"), ("human", "gpt_chat", "gpt6_luna")]
+# rater column -> run subfolder holding its coded.csv (python run.py code --run-name pilot_450/<subfolder>)
+MODEL_RUNS = {"gpt6_luna": "gpt6_luna", "gpt6_1_terra": "gpt6_1_terra", "gpt6_1_sol": "gpt6_1_sol"}
 
 
 def cronbach_alpha(data: np.ndarray) -> float:
@@ -66,53 +72,64 @@ def main() -> None:
 
     run = RUN
     cases = pd.read_csv(run / "input_cases.csv", dtype=str)
-    new = pd.read_csv(run / "coded.csv", dtype=str)
     arts = load_articles(load_task(a.task))
     master = arts.set_index("article_id")
 
-    m = cases.merge(new[["article_id", "status", "decision", "reason"]], on="article_id", how="left")
-    assert len(m) == len(cases), "duplicate article_id in coded.csv"
+    models = {}
+    for name, sub in MODEL_RUNS.items():
+        p = run / sub / "coded.csv"
+        if not p.exists():
+            print(f"[skip] {name}: {p} not found")
+            continue
+        new = pd.read_csv(p, dtype=str)[["article_id", "status", "decision", "reason"]]
+        assert not new["article_id"].duplicated().any(), f"duplicate article_id in {p}"
+        models[name] = cases[["article_id"]].merge(new, on="article_id", how="left")
+
     out = pd.DataFrame({
-        "article_id": m["article_id"],
-        "sample_id": m["Sample_ID"],
-        "human": m["Human_Decision"].map(CODE),
-        "gpt_chat": m["AI_Decision"].map(CODE),
-        "gpt6_luna": m["decision"].map(CODE),
-        "human_label": m["Human_Decision"],
-        "gpt_chat_label": m["AI_Decision"],
-        "gpt6_luna_label": m["decision"],
-        "gpt6_luna_reason": m["reason"],
-        "gpt6_luna_status": m["status"],
-        "human_gpt_chat_agreement": m["Agreement"],
-        "gpt_chat_exclusion_criterion": m["AI_Exclusion_Criterion"],
-        "in_pilot_97": m["in_pilot_97"].astype(int),
+        "article_id": cases["article_id"],
+        "sample_id": cases["Sample_ID"],
+        "human": cases["Human_Decision"].map(CODE),
+        "gpt_chat": cases["AI_Decision"].map(CODE),
+        **{name: m["decision"].map(CODE) for name, m in models.items()},
+        "human_label": cases["Human_Decision"],
+        "gpt_chat_label": cases["AI_Decision"],
     })
+    for name, m in models.items():
+        out[f"{name}_label"] = m["decision"]
+        out[f"{name}_reason"] = m["reason"]
+        out[f"{name}_status"] = m["status"]
+    out["human_gpt_chat_agreement"] = cases["Agreement"]
+    out["gpt_chat_exclusion_criterion"] = cases["AI_Exclusion_Criterion"]
+    out["in_pilot_97"] = cases["in_pilot_97"].astype(int)
     for col in ("Newspaper", "Region", "Publication_Date"):
         if col in master.columns:
             out[col.lower()] = out["article_id"].map(master[col])
-    for c in ("human", "gpt_chat", "gpt6_luna"):
+    raters = ["human", "gpt_chat", *models]
+    for c in raters:
         out[c] = out[c].astype("Int64")
     out = out.sort_values("sample_id", key=lambda s: s.str[1:].astype(int)).reset_index(drop=True)
     p = run / "merged_results.csv"
     out.to_csv(p, index=False, encoding="utf-8-sig")
     print(f"{len(out)} cases -> {p}")
-    print(f"gpt6_luna missing: {out['gpt6_luna'].isna().sum()}")
+    for name in models:
+        print(f"{name} missing: {out[name].isna().sum()}")
 
     # Krippendorff's alpha (nominal) and Cronbach's alpha (raters as items, Include = 1),
-    # pairwise and across all three raters, with bootstrap 95% CIs
-    raters = ["human", "gpt_chat", "gpt6_luna"]
+    # pairwise, human + gpt_chat + gpt6_luna, and across all raters, with bootstrap 95% CIs
+    combos = list(itertools.combinations(raters, 2))
+    for c in (("human", "gpt_chat", "gpt6_luna"), tuple(raters)):
+        if len(c) > 2 and set(c) <= set(raters) and c not in combos:
+            combos.append(c)
     vals = {r: out[r].astype("float").to_numpy() for r in raters}
     kripp = lambda d: krippendorff_alpha(d, "nominal")  # noqa: E731
     rows = []
-    subsets = {"all_450": np.ones(len(out), bool), "pilot_97": out["in_pilot_97"].eq(1).to_numpy(),
-               "new_353": out["in_pilot_97"].eq(0).to_numpy()}
-    for (sub, mask), combo in [(s, c) for s in subsets.items() for c in COMBOS]: 
-        data = np.vstack([vals[r][mask] for r in combo])
+    for combo in combos:
+        data = np.vstack([vals[r] for r in combo])
         both = ~np.isnan(data).any(axis=0)
         k_lo, k_hi = boot_ci(kripp, data, np.random.default_rng(42))
         c_lo, c_hi = boot_ci(cronbach_alpha, data, np.random.default_rng(42))
         rows.append({
-            "subset": sub, "raters": " + ".join(combo), "n_units": int(both.sum()),
+            "raters": " + ".join(combo), "n_units": int(both.sum()),
             "percent_agreement": float((data[:, both] == data[0, both]).all(axis=0).mean()),
             "kripp_alpha_nominal": kripp(data), "kripp_ci95_low": k_lo, "kripp_ci95_high": k_hi,
             "cronbach_alpha": cronbach_alpha(data), "cronbach_ci95_low": c_lo, "cronbach_ci95_high": c_hi,
