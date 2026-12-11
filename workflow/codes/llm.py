@@ -430,6 +430,11 @@ def finalize_run(task: Task, run_dir: Path, articles: Optional[pd.DataFrame] = N
     if not recs:
         print("No results yet.")
         return pd.DataFrame()
+    # Re-run the (offline, deterministic) QC on the stored outputs so that
+    # qc_findings.csv / summary.json follow the current qc.py. No API calls.
+    for r in recs:
+        if r.get("status") in ("ok", "schema_error") and isinstance(r.get("output"), dict):
+            r["qc"] = check_output(task, r["output"], expected_id=r["article_id"])
     wide = records_to_wide(task, recs)
     runs = sorted(wide["run"].unique())
     meta = None

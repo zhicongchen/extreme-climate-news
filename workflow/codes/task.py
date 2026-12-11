@@ -96,6 +96,17 @@ class Task:
         return self.cfg.get("output_id_field", "article_id")
 
     @property
+    def id_in_prompt(self) -> bool:
+        """True if the user message shows the article id (`{article_id}` in user_template).
+
+        If it does not, the model cannot know the id, so whatever it writes into
+        the id field is not checked (the input id is what the results keep).
+        """
+        import string
+
+        return any(f == "article_id" for _, f, _, _ in string.Formatter().parse(self.user_template) if f)
+
+    @property
     def data_cfg(self) -> dict:
         return self.cfg.get("data", {})
 

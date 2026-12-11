@@ -3,7 +3,8 @@
 Errors follow climate-media-llm-coding's coding_validation.py (re-implemented
 here, not imported): schema violations, negative or non-integer counts,
 duplicate categories, General Extreme Weather exclusivity, "Unclear"/null
-results missing from uncertainty_flags, duplicate flags, id mismatch.
+results missing from uncertainty_flags, duplicate flags, id mismatch (only
+when the user message shows the article id).
 Additions in this workflow: empty arrays (error); absence categories and
 "Unclear" standing alone (codebook.yaml `exclusive_with: all`) and
 cross-variable consistency rules (warnings).
@@ -54,7 +55,8 @@ def check_output(task: Task, output: dict, expected_id: Optional[str] = None) ->
         findings.append(_f("error", "schema", f"{path}: {err.message}"))
 
     idf = task.id_field
-    if expected_id is not None and str(output.get(idf)) != str(expected_id):
+    # only meaningful when the prompt shows the id (screening v1.1 does not)
+    if expected_id is not None and task.id_in_prompt and str(output.get(idf)) != str(expected_id):
         findings.append(_f("error", "id_mismatch", f"{idf} {output.get(idf)!r} != expected {expected_id!r} (the input id is kept)"))
 
     codes = output.get("codes") or {}

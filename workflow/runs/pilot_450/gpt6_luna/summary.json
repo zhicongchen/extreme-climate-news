@@ -16,7 +16,5 @@
     "cached_tokens": 7570404,
     "reasoning_tokens": 37877
   },
-  "qc": {
-    "error:id_mismatch": 448
-  }
+  "qc": {}
 }

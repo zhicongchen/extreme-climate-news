@@ -178,8 +178,8 @@ Output in `runs/<run-name>/`:
 | `results.jsonl` | one line per article × run: parsed JSON, model snapshot, `system_fingerprint`, tokens, QC findings, errors |
 | `coded.csv` | wide table for analysis (majority vote if `--runs` > 1) incl. include_id / region / outlet / rationales |
 | `coded_run<k>.csv` | each run separately (only with `--runs` > 1) |
-| `qc_findings.csv` | rule violations. Errors match upstream `coding_validation.py` (schema, negative / non-integer counts, duplicate labels, General Extreme Weather exclusivity, Unclear/null not flagged, id mismatch) plus empty arrays; warnings: absence categories or Unclear combined with other labels, cross-variable consistency |
-| `summary.json` | status counts, models returned, token usage |
+| `qc_findings.csv` | rule violations. Errors match upstream `coding_validation.py` (schema, negative / non-integer counts, duplicate labels, General Extreme Weather exclusivity, Unclear/null not flagged, id mismatch — checked only when `user_template` shows `{article_id}`, which the screening prompt does not) plus empty arrays; warnings: absence categories or Unclear combined with other labels, cross-variable consistency |
+| `summary.json` | status counts, models returned, token usage. `finalize` re-runs the QC on the stored outputs (offline), so these files always follow the current `qc.py` |
 | `run_manifest.json`, `system_prompt.md`, `schema.json` | provenance, incl. upstream snapshot hashes and git HEAD |
 
 Re-running the same command resumes: successfully coded items are skipped, failed ones retried.
