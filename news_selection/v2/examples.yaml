@@ -1,0 +1,334 @@
+# Few-shot demonstrations for screening v2, sent as user/assistant turns.
+#
+# Source: 8 of the 13 researcher-selected examples of the Formal News Screening
+# Prompt v1.1 (decision and principal criterion as assigned by the researchers).
+# Texts are VERBATIM EXCERPTS of the original articles; （……） marks omitted text.
+# The checklist answers and evidence excerpts were written by the workflow
+# maintainers to match the researchers' decisions: DRAFT, for researcher review.
+# Order: Include and Exclude interleaved, in contrastive pairs
+#   E2 forecast (1) / I4 response (4); I2 impacts (2) / E3 business feature (5);
+#   E4 event elsewhere (3) / study-region analysis (6); E3 profile (7) / I4 policy (8).
+# Examples 04 (SMD-00396) and 13 (MPD-00200) are also in the 450-article pilot
+# sample, as they were in v1; exclude them when comparing versions on the pilot.
+# Bump task.yaml:version after any change.
+examples:
+- article_id: MDN-01686
+  source_example: Formal News Screening Prompt v1.1, Example 10
+  headline: 明晚至周六初时料挂一号波 周日或打风低地水浸
+  text: '【本报消息】气象局预测，位于菲律宾以东的低压区已发展成热带气旋，明晚至周六初时进入本澳八百公里范围，届时当局将发出一号风球。
+
+    有强风大骤雨
+
+    按现时预测路径，该热带气旋大致趋向广东西岸至海南岛一带，周日日间最接近本澳，风势会显著增强，有频密大骤雨。
+
+    同时，由于周日早上正值天文大潮，视乎该热带气旋路径及强度变化，不排除部分低洼地区可能受风暴潮影响。当局将密切监测热带气旋的最新动态，居民宜留意最新天气资讯，适时做好预防措施。'
+  output:
+    article_id: MDN-01686
+    checklist:
+      primary_subject: A forecast that a tropical cyclone will approach Macao, with the expected signal, wind, rain, and possible storm surge.
+      q1_extreme_weather_substantive:
+        evidence: 该热带气旋大致趋向广东西岸至海南岛一带，周日日间最接近本澳，风势会显著增强，有频密大骤雨
+        answer: 'Yes'
+      q2_inclusion_criteria:
+        evidence: ''
+        answer:
+        - None
+      q3_forecast_or_notice_only:
+        evidence: 届时当局将发出一号风球 … 居民宜留意最新天气资讯，适时做好预防措施
+        answer: 'Yes'
+      q4_incidental_or_unrelated:
+        evidence: ''
+        answer: 'No'
+      q5_geographic_basis:
+        evidence: 明晚至周六初时进入本澳八百公里范围
+        answer: Study region (a)
+      q6_disaster_without_weather_cause:
+        evidence: ''
+        answer: 'No'
+    codes:
+      model_decision: Exclude
+      reason: 'E2: A forecast of an approaching tropical cyclone with the expected warning signal and routine precautions, without actual impacts or specific responses.'
+      case_clarity: Clear
+- article_id: MPD-00012
+  source_example: Formal News Screening Prompt v1.1, Example 01
+  headline: 破边洲两行山客中暑 直升机两度出动救援
+  text: '【明报专讯】酷热天气警告昨日持续生效11小时，西贡破边洲昨午两小时内先后有两名行山客怀疑中暑，政府飞行服务队直升机奉召到场协助。其中一男由直升机救起送往湾仔停机坪，再由救护车送院。
+
+    警方昨午12 时9 分接获民安队人员报案，指于近破边洲观景台发现一名行山男子怀疑中暑不适。男子其后由奉召到场的飞行服务队直升机救起送往湾仔停机坪，再由救护车送往律敦治医院治理。
+
+    约1 小时后，警方昨午1 时27 分接报，指一名57岁外籍男子在破边洲观景台附近怀疑中暑，头晕呕吐。飞行服务队直升机再次奉召到场，其后该男子经救援人员即场检查后拒绝送院，由消防陪同下山，自行离开。
+
+    天文台昨晨6时45分发出酷热天气警告，下午5时45分取消。天文台表示，高空反气旋正为广东带来普遍晴朗天气，昨午本港酷热，大部分地区气温升至33℃或以上。展望随后一两日大致天晴及酷热。'
+  output:
+    article_id: MPD-00012
+    checklist:
+      primary_subject: Two hikers in Hong Kong suffered suspected heatstroke during a Very Hot Weather Warning and were rescued by government helicopters.
+      q1_extreme_weather_substantive:
+        evidence: 西贡破边洲昨午两小时内先后有两名行山客怀疑中暑
+        answer: 'Yes'
+      q2_inclusion_criteria:
+        evidence: 怀疑中暑，头晕呕吐 … 政府飞行服务队直升机奉召到场协助
+        answer:
+        - I2
+        - I4
+      q3_forecast_or_notice_only:
+        evidence: ''
+        answer: 'No'
+      q4_incidental_or_unrelated:
+        evidence: ''
+        answer: 'No'
+      q5_geographic_basis:
+        evidence: 昨午本港酷热，大部分地区气温升至33℃或以上
+        answer: Study region (a)
+      q6_disaster_without_weather_cause:
+        evidence: ''
+        answer: 'No'
+    codes:
+      model_decision: Include
+      reason: 'I2/I4: Reports two heat-related medical emergencies in Hong Kong and the helicopter rescues during very hot weather.'
+      case_clarity: Clear
+- article_id: MPD-00040
+  source_example: Formal News Screening Prompt v1.1, Example 06
+  headline: 首学术报告出炉 拆解中尼泥石流肇因
+  text: '中国与尼泊尔边境发生山洪泥石流灾难3周后，首份分析肇事原因的学术报告指出，这场灾难是由气温上升、冰川变薄、永冻土融化及既有地质变脆弱等现象，相互作用引起的「复合型事件」。
+
+    8月26日中尼边境喜马拉雅山区发生大型冰体与岩石崩塌，引发山洪和泥石流灾难重创下游社区和基建。截至周三，共造成1446人死亡，最少6669人失踪；单是尼泊尔录得约1400人死亡、6150人失踪。
+
+    国际权威气候科研组织世界天气归因联盟（World Weather Attribution）周四（17日）发表分析报告，表示塌冰落石位置为「地质脆弱山坡」。该研究虽未能直接将全球暖化累积所致的「气候崩溃」归结为事故根本原因，惟气候变化确实破坏高山环境。该研究发现，事发地区整体气温已较工业化前升温约2℃，单以今年7、8月而言亦升了1.5℃。当地7 、8 月间曾录得史上最高温，肇事前几天较过去30年的平均气温高出5℃。'
+  output:
+    article_id: MPD-00040
+    checklist:
+      primary_subject: An attribution study of the deadly glacier collapse, flash flood, and debris flow on the China–Nepal border.
+      q1_extreme_weather_substantive:
+        evidence: 这场灾难是由气温上升、冰川变薄、永冻土融化及既有地质变脆弱等现象，相互作用引起的「复合型事件」
+        answer: 'Yes'
+      q2_inclusion_criteria:
+        evidence: 共造成1446人死亡，最少6669人失踪 … 当地7 、8 月间曾录得史上最高温
+        answer:
+        - I1
+        - I2
+      q3_forecast_or_notice_only:
+        evidence: ''
+        answer: 'No'
+      q4_incidental_or_unrelated:
+        evidence: ''
+        answer: 'No'
+      q5_geographic_basis:
+        evidence: 8月26日中尼边境喜马拉雅山区发生大型冰体与岩石崩塌，引发山洪和泥石流灾难重创下游社区和基建
+        answer: Specific events outside the study region
+      q6_disaster_without_weather_cause:
+        evidence: 事发地区整体气温已较工业化前升温约2℃
+        answer: 'No'
+    codes:
+      model_decision: Exclude
+      reason: 'E4: Analyzes a specific weather-related disaster on the China–Nepal border, outside Guangdong, Hong Kong, and Macao, without covering the study region.'
+      case_clarity: Clear
+- article_id: SMD-00396
+  source_example: Formal News Screening Prompt v1.1, Example 04
+  headline: 以周密准备筑牢防台风坚固防线 尽最大努力把灾害损失降到最低
+  text: '南都讯 南方日报记者徐林 骆骁骅 通讯员岳宗 今年第21号台风"麦德姆"于10月5日下午在湛江市徐闻县东部沿海登陆，对我省特别是粤西地区带来严重的强风暴雨影响。此前省委省政府已就台风防御工作进行多轮调度部署，各项防范应对举措全面有序推开。5日上午，省委书记黄坤明主持召开视频调度会，根据台风演进新态势，进一步会商研判，优化完善防御部署，强调要认真学习贯彻习近平总书记关于防汛防台风工作的重要指示精神，迅速进入战时状态，以高度负责的态度和严谨细致的作风，把各项防御措施抓紧抓实抓到位，严阵以待、严防死守，全力以赴打赢这场台风防御硬仗。省委副书记、省政府党组书记，深圳市委书记孟凡利出席会议。
+
+    （……）
+
+    要始终把人员安全放在第一位，坚决果断周密做好人员转移安置工作，根据台风变化持续高效推进危险区域群众转移，对前期已转移地区进行再排查，做到应转尽转；同时尽心尽责做好安置点服务管理，确保转移群众基本生活需求。
+
+    要突出关键重点，对各项防御措施进行再检查再落实，把防风作为重中之重，加强对塔吊、龙门架、户外广告牌等高空构筑物和悬挂物的安全管理，对海上各类船只严格落实"船回港、人上岸"措施；
+
+    （……）'
+  output:
+    article_id: SMD-00396
+    checklist:
+      primary_subject: Guangdong's provincial leadership convened to direct emergency measures against Typhoon Matmo after its landfall in Zhanjiang.
+      q1_extreme_weather_substantive:
+        evidence: 今年第21号台风"麦德姆"于10月5日下午在湛江市徐闻县东部沿海登陆，对我省特别是粤西地区带来严重的强风暴雨影响
+        answer: 'Yes'
+      q2_inclusion_criteria:
+        evidence: 坚决果断周密做好人员转移安置工作 … 对海上各类船只严格落实"船回港、人上岸"措施
+        answer:
+        - I4
+      q3_forecast_or_notice_only:
+        evidence: ''
+        answer: 'No'
+      q4_incidental_or_unrelated:
+        evidence: ''
+        answer: 'No'
+      q5_geographic_basis:
+        evidence: 在湛江市徐闻县东部沿海登陆，对我省特别是粤西地区带来严重的强风暴雨影响
+        answer: Study region (a)
+      q6_disaster_without_weather_cause:
+        evidence: ''
+        answer: 'No'
+    codes:
+      model_decision: Include
+      reason: 'I4: Reports Guangdong authorities'' specific emergency measures for Typhoon Matmo, including evacuation and protective measures.'
+      case_clarity: Clear
+- article_id: MPD-00014
+  source_example: Formal News Screening Prompt v1.1, Example 09
+  headline: 湾仔海滨开轻食档 青年叹望天打卦 大雨下全日仅一客 盼办恒常活动聚人
+  text: '毗邻湾仔码头近年开放一幅3000 平方呎海滨草地，设座椅和饮品零售机，空旷但配套不多。19岁的Wing 、Thomas及阿和今年7月进驻经营美食车，为游人炮制冻饮和小食，成为这公共空间及政府海滨轻食计划的「开荒牛」。开档近3个月最大挑战是天气，Thomas忆述上月有日下大雨，全日只得一个客人，「大部分时间坐喺度无嘢做，感到很意外」，亦曾遭台风吹毁设备。他们正部署应对，如推雨后优惠吸客。 明报记者 廖俊升
+
+    （……）
+
+    政府近年力推海滨发展，去年提出在4区海滨设轻食摊，去年底率先向游乐场协会批出湾仔「海滨休闲站」两个摊档。本身是中学死党的阿和、Thomas 和 Wing 在游协社工鼓励下，今年7月进场开设名为「Minute.Co」的轻食美食车，为挑战创业储经验。
+
+    （……）
+
+    Thomas 表示，炎热之外，连场风雨打击亦大，帐幕杆遭台风吹断，又曾因下雨全日得一人光顾，营业额只得双位数，「天气非常棘手，因不能预测，落雨啲人通常即刻散晒！变相那天生意额很小，大部分时间坐喺度无嘢做，感到很意外」。阿和自言经验不足，「天气好睇运气，香港特别不稳定」，美食车不像可避雨的梗铺，他们计划推雨后优惠，于码头摆宣传品。'
+  output:
+    article_id: MPD-00014
+    checklist:
+      primary_subject: Three young people running a food truck on the Wan Chai waterfront under a government scheme, and the difficulties of the business.
+      q1_extreme_weather_substantive:
+        evidence: 开档近3个月最大挑战是天气 … 帐幕杆遭台风吹断，又曾因下雨全日得一人光顾
+        answer: 'No'
+      q2_inclusion_criteria:
+        evidence: ''
+        answer:
+        - None
+      q3_forecast_or_notice_only:
+        evidence: ''
+        answer: 'No'
+      q4_incidental_or_unrelated:
+        evidence: 政府近年力推海滨发展，去年提出在4区海滨设轻食摊
+        answer: 'Yes'
+      q5_geographic_basis:
+        evidence: ''
+        answer: Not applicable
+      q6_disaster_without_weather_cause:
+        evidence: ''
+        answer: 'No'
+    codes:
+      model_decision: Exclude
+      reason: 'E3: A feature on young entrepreneurs'' food truck; rain, heat, and typhoon damage appear only as business challenges, not as the subject.'
+      case_clarity: Clear
+- article_id: MPD-00200
+  source_example: Formal News Screening Prompt v1.1, Example 13
+  headline: 热死人
+  text: '香港亦如是，8月9日天文台录得最高36.9度，打破1884年有纪录以来的历史最高温纪录。北区如上水，更录得39.8度的极端高温！
+
+    （……）
+
+    气候变化加剧温度上升，影响湿度和风向，会导致体感温度进一步上升。中文大学地理与资源管理学系陈永勤教授和浸会大学李剑锋博士率领的研究团队，研究过去数十年气候变化如何改变体感温度。团队发现，2005年前，地球每10年的平均体感温度升幅，较实际温度增幅快0.04 度，因为实际温度上升时，湿度也随之增加；若不减少碳排放，体感温度上升更会每10 年快0.17 度。以实际温度32 度、相对湿度80% 为例，市民体感温度可达摄氏43度！研究指全球暖化影响人类的热舒适度，跟暑热相关的疾病发病率和死亡率将随之上升，人类健康和劳动生产力将首当其冲（参考2018年2月《中大通讯》文章〈燃眉一刻〉）。
+
+    （……）
+
+    本港临时避暑中心 不足应付基层市民需求
+
+    香港在酷热天气警告生效时，会全日24小时开放19个社区会堂和社区中心，供临时避暑之用。对居住环境较差的基层市民来说，这是最直接受惠的帮助。不过有关注团体向政府提交建议书，认为应「提升社区气候应变能力、改善现时临时避暑中心」。建议书指避暑中心「因地理位置、个人财产安全和卫生、资讯不清晰等」各种原因未被善用，而随着酷热日子愈来愈长，现有避暑设施将不足应付未来需求；政府应做长远规划，增设降温设备及公共空间（社区气候应变关注组〈提升社区气候应变能力〉，2022年8月29日）。
+
+    过去政府的临时庇护中心，都是以应付突发自然灾害为主，属临时性质，为市民提供暂时栖身地。惟酷热天气持续时间长，香港从5月开始转热一直至8 、9 月，而且每年都有酷热季节，政府提供的临时避暑中心已应付不了当前酷热天气下基层市民需求。从过去应付短期的风灾、雨灾，到现在要处理长达几个月的「热灾」，政府的规划和设施是否足以应付？'
+  output:
+    article_id: MPD-00200
+    checklist:
+      primary_subject: A commentary on worsening extreme heat, its health and social effects, and whether Hong Kong's cooling and adaptation measures are adequate.
+      q1_extreme_weather_substantive:
+        evidence: 8月9日天文台录得最高36.9度，打破1884年有纪录以来的历史最高温纪录
+        answer: 'Yes'
+      q2_inclusion_criteria:
+        evidence: 跟暑热相关的疾病发病率和死亡率将随之上升 … 香港在酷热天气警告生效时，会全日24小时开放19个社区会堂和社区中心，供临时避暑之用
+        answer:
+        - I1
+        - I2
+        - I4
+      q3_forecast_or_notice_only:
+        evidence: ''
+        answer: 'No'
+      q4_incidental_or_unrelated:
+        evidence: ''
+        answer: 'No'
+      q5_geographic_basis:
+        evidence: 政府提供的临时避暑中心已应付不了当前酷热天气下基层市民需求
+        answer: Study region (a)
+      q6_disaster_without_weather_cause:
+        evidence: ''
+        answer: 'No'
+    codes:
+      model_decision: Include
+      reason: 'I1/I2/I4: Examines extreme-heat trends, their health and social impacts, and cooling measures, with detailed discussion of Hong Kong.'
+      case_clarity: Clear
+- article_id: SMD-00025
+  source_example: Formal News Screening Prompt v1.1, Example 11
+  headline: 脱下戎装换警服，巡特警先锋吴绍宗： 他与时间竞速 台风险境中救援生命
+  text: '吴绍宗
+
+    台山市公安局巡警特警大队四级警长、警务技能专职教官。早年于人民武装警察部队服役八年，2015年转业参加公安工作。从军营到警营，脱下军装换上警服，他长期扎根巡特警一线，常年冲锋在抢险救灾、应急处突最前沿，先后处置各类急难险重警情，在一次次直面风险的实战当中积累大量一线处置经验，先后荣获个人二等功、三等功，获评江门市优秀共产党员，以实干担当践行公安民警对党忠诚、服务人民的使命担当。
+
+    狂风卷着树枝碎石迎面扑来，山崖边上，吴绍宗与同事顶着暴雨争分夺秒锯开挡路的大树。车内，临产的孕妇阵痛不断，随时都有生产的可能，每多耽搁一秒，母子二人便多一分危险……这是去年台风"桦加沙"侵袭台山时发生的一场与狂风竞速的生命救援，也是台山市公安局巡警特警大队吴绍宗十余载从警生涯的一个缩影。
+
+    （……）
+
+    时间回到2025年9月24日，超强台风"桦加沙"正面影响台山，辖区阵风最高达17级，狂风裹挟暴雨席卷城乡。刚刚值完通宵班的吴绍宗与队员驻守应急指挥中心待命。
+
+    （……）
+
+    实战研教 改良喷射装备拿到国家实用新型专利
+
+    能不能拉开安全处置距离，让战友不必直面近身危险？这个来自实战的疑问，在吴绍宗心里挥之不去。并非工科出身的他，没有专业研发条件，只能挤用休息时间开展钻研。罐体压力、喷嘴规格、雾化效果，每一项参数都要反复调试，历经两年多反复试验迭代，改良后的喷射装备终于成型，有效喷射距离提升至5米，成功拿到国家实用新型专利。对吴绍宗来说，专利不是光环，而是守护战友的一份心意。"搞研发不为评奖，只希望一线出警的同事多一层安全保障。"目前该装备已在台山公安小范围实战试用。'
+  output:
+    article_id: SMD-00025
+    checklist:
+      primary_subject: A profile of a Taishan special-police officer's career, including a typhoon rescue, a manhunt, and an equipment patent.
+      q1_extreme_weather_substantive:
+        evidence: 这是去年台风"桦加沙"侵袭台山时发生的一场与狂风竞速的生命救援，也是台山市公安局巡警特警大队吴绍宗十余载从警生涯的一个缩影
+        answer: 'No'
+      q2_inclusion_criteria:
+        evidence: ''
+        answer:
+        - None
+      q3_forecast_or_notice_only:
+        evidence: ''
+        answer: 'No'
+      q4_incidental_or_unrelated:
+        evidence: 从军营到警营，脱下军装换上警服，他长期扎根巡特警一线 … 改良后的喷射装备终于成型
+        answer: 'Yes'
+      q5_geographic_basis:
+        evidence: ''
+        answer: Not applicable
+      q6_disaster_without_weather_cause:
+        evidence: ''
+        answer: 'No'
+    codes:
+      model_decision: Exclude
+      reason: 'E3: A professional profile of a police officer; the typhoon rescue is one episode illustrating his career, not the subject.'
+      case_clarity: Borderline
+- article_id: MPD-00102
+  source_example: Formal News Screening Prompt v1.1, Example 05
+  headline: 工作暑警降门槛 多区35℃即升级 未纳湿球黑球温度 劳处：续检视不排斥
+  text: '【明报专讯】本港本月初破百年高温纪录，劳工处仍只发出最低级别的黄色「工作暑热警告」，掀起社会讨论。劳工处昨日宣布今起改善工作暑热警告系统，新增两个升级条件，包括极端酷热天气特别提示生效时，警告升级门槛会降低，惟继续采用「香港暑热指数」，未有采纳多名天文台前台长倡议的「湿球黑球温度」。劳工处表示暑热指数在香港较湿热的环境下，对热压力反应较敏感，会继续检视并改良系统，包括研究加入湿球黑球温度数据为系统指标之一。
+
+    增两升级条件 今起实施
+
+    劳工处长许泽森昨公布新措施时称，主要利用原有机制增设两个升级条件（见表），提高系统对异常高温的敏感度。他说决定今日起实施，是因预料酷热天气或持续，希望改良系统及早保障工人，并及早搜集数据，会留意持份者意见，持续检讨系统。
+
+    其中一个新增升级条件为当天文台发出极端酷热天气特别提示时，工作暑热警告升级门槛会降低，例如以往京士柏站或9个监测站中有4个香港暑热指数达32，方会触发红色警告，在新制下，京士柏站或9 个监测站中有两个香港暑热指数达32，已达触发门槛。
+
+    （……）
+
+    林超英认为警告的指标和门槛「只是整件事的起点」，现时的降温措施只属指引，据工友反映，目前赶工文化下措施难有效执行，建议当局订为法定要求。香港建造业总工会亦指出，劳工处《预防工作时中暑指引》没有法律效力，目前改善未能全面回应前线工友面对的热伤害，促请当局立法落实执行。'
+  output:
+    article_id: MPD-00102
+    checklist:
+      primary_subject: Hong Kong's Labour Department changed its work heat-stress warning system after record heat, and experts and unions responded.
+      q1_extreme_weather_substantive:
+        evidence: 本港本月初破百年高温纪录
+        answer: 'Yes'
+      q2_inclusion_criteria:
+        evidence: 劳工处昨日宣布今起改善工作暑热警告系统，新增两个升级条件
+        answer:
+        - I4
+      q3_forecast_or_notice_only:
+        evidence: ''
+        answer: 'No'
+      q4_incidental_or_unrelated:
+        evidence: ''
+        answer: 'No'
+      q5_geographic_basis:
+        evidence: 本港本月初破百年高温纪录，劳工处仍只发出最低级别的黄色「工作暑热警告」
+        answer: Study region (a)
+      q6_disaster_without_weather_cause:
+        evidence: ''
+        answer: 'No'
+    codes:
+      model_decision: Include
+      reason: 'I4: Examines changes to Hong Kong''s work heat-warning system and the debate over protecting workers during extreme heat.'
+      case_clarity: Clear

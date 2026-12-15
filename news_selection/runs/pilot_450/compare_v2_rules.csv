@@ -1,0 +1,9 @@
+rater,group,decision_rule,n_disagree_with_human
+v2 gpt6_1_terra,disagreement,E2,6
+v2 gpt6_1_terra,disagreement,E3,1
+v2 gpt6_1_terra,disagreement,E4,1
+v2 gpt6_1_terra,disagreement,Include,27
+v2 gpt6_1_terra,split,E2,5
+v2 gpt6_1_terra,split,E3,6
+v2 gpt6_1_terra,split,E4,1
+v2 gpt6_1_terra,split,Include,9

@@ -1,0 +1,113 @@
+# Output variables for screening v2. The criteria themselves are the verbatim
+# Screening Criteria v2.3 (../sources/Article_Screening_Criteria_v2.3.md).
+#
+#   * model variables  = what the model writes in `codes` (schema.json)
+#   * derived: true    = computed in code from the checklist (codes/derive.py,
+#                        function screening_checklist); `decision` is the study's
+#                        screening decision and the variable compared with humans
+#   * human: false     = not in human coding sheets (humans code `decision` only)
+name: "Article Screening Criteria"
+version: "2.3"
+general_instructions: []
+variables:
+  - id: decision
+    number: 1
+    label: "Screening decision (derived from the checklist by Decision Rules 3-6)"
+    type: single
+    derived: true
+    nullable: false
+    categories:
+      - {label: "Include"}
+      - {label: "Exclude"}
+  - id: decision_rule
+    number: 2
+    label: "Rule that determined the decision"
+    type: single
+    derived: true
+    human: false
+    categories:
+      - {label: "Include"}
+      - {label: "E1"}
+      - {label: "E2"}
+      - {label: "E3"}
+      - {label: "E4"}
+      - {label: "E5"}
+      - {label: "No inclusion criterion"}
+  - id: model_decision
+    number: 3
+    label: "Model's own overall decision"
+    type: single
+    human: false
+    nullable: false
+    question: "Your own overall decision under the criteria"
+    categories:
+      - {label: "Include"}
+      - {label: "Exclude"}
+  - id: case_clarity
+    number: 4
+    label: "Clear or borderline case (human-check flag, Decision Rule 7)"
+    type: single
+    human: false
+    question: "Is the case clear or borderline?"
+    categories:
+      - {label: "Clear"}
+      - {label: "Borderline"}
+  - id: reason
+    number: 5
+    label: "Reason"
+    type: text
+    question: "One short English sentence beginning with the principal criterion."
+  # --- checklist answers, copied out of `checklist` for analysis ------------
+  - id: extreme_weather_substantive
+    number: 6
+    label: "q1 Extreme weather is a substantive subject"
+    type: single
+    derived: true
+    human: false
+    categories: [{label: "Yes"}, {label: "No"}]
+  - id: inclusion_criteria
+    number: 7
+    label: "q2 Inclusion criteria met"
+    type: multi
+    derived: true
+    human: false
+    categories:
+      - {label: "I1"}
+      - {label: "I2"}
+      - {label: "I3"}
+      - {label: "I4"}
+      - {label: "None", exclusive_with: all}
+  - id: forecast_or_notice_only
+    number: 8
+    label: "q3 E2 applies (forecast or routine notice only)"
+    type: single
+    derived: true
+    human: false
+    categories: [{label: "Yes"}, {label: "No"}]
+  - id: incidental_or_unrelated
+    number: 9
+    label: "q4 E3 applies (incidental or unrelated)"
+    type: single
+    derived: true
+    human: false
+    categories: [{label: "Yes"}, {label: "No"}]
+  - id: geographic_basis
+    number: 10
+    label: "q5 Geographic basis"
+    type: single
+    derived: true
+    human: false
+    categories:
+      - {label: "Study region (a)"}
+      - {label: "Nationwide analysis (b)"}
+      - {label: "Global or unrestricted analysis (c)"}
+      - {label: "Specific events outside the study region"}
+      - {label: "Not applicable"}
+  - id: disaster_without_weather_cause
+    number: 11
+    label: "q6 E5 applies (disaster without a weather cause)"
+    type: single
+    derived: true
+    human: false
+    categories: [{label: "Yes"}, {label: "No"}]
+consistency_rules: []
