@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Forest plot of reliability_alpha.csv (written by merge_screening_ratings.py).
 
-    python runs/pilot_450/plot_reliability_alpha.py      (from workflow/)
+    python runs/screening/pilot_450/plot_reliability_alpha.py      (from workflow/)
 
 Two panels over all 450 cases: Krippendorff's alpha (nominal) and Cronbach's alpha. Each rater
 combination is a dot with its bootstrap 95% CI. Dashed lines mark Krippendorff's thresholds from config.yaml
@@ -17,7 +17,7 @@ import yaml
 from matplotlib.lines import Line2D
 
 RUN = Path(__file__).resolve().parent
-ROOT = RUN.parents[1]
+ROOT = RUN.parents[2]
 
 NAMES = {"human": "Human", "gpt_chat": "GPT (chat)", "gpt6_luna": "GPT-6 Luna", "gpt6_1_terra": "GPT-6.1 Terra", "gpt6_1_sol": "GPT-6.1 Sol"}
 MEASURES = [("kripp", "Krippendorff's α (nominal)"), ("cronbach", "Cronbach's α")]

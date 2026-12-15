@@ -1,0 +1,21 @@
+{
+  "n_records": 145,
+  "status": {
+    "ok": 145
+  },
+  "models_returned": {
+    "gpt-6.1-terra": 145
+  },
+  "prompt_sha256": [
+    "74ada9ce9daee7a2dc888a5db2f2cdc0305550366a05eb5e48f8305a9291e23d"
+  ],
+  "tokens": {
+    "prompt_tokens": 1440096,
+    "completion_tokens": 80897,
+    "cached_tokens": 463392,
+    "reasoning_tokens": 26172
+  },
+  "qc": {
+    "warning:evidence_not_verbatim": 2
+  }
+}

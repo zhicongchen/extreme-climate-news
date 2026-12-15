@@ -1,0 +1,3 @@
+﻿article_id,run,severity,check,variable,message
+SEN-00064,1,warning,evidence_not_verbatim,checklist.q3_forecast_or_notice_only.evidence,excerpt not found in the article: '工作人员帮女孩提着行李，通过电话与她的朋友取得了联系，详细说明了情况并确认了地址'
+STD-00420,1,warning,evidence_not_verbatim,checklist.q2_inclusion_criteria.evidence,excerpt not found in the article: '署方在雨季来临前，会率先巡查全港水浸黑点并清理渠道，同时检测树木健康、修剪高风险树木'
