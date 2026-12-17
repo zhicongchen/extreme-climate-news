@@ -2,7 +2,7 @@
 # Version 1: the prompt is taken directly from docs/ (Formal News Screening
 # Prompt v1.1) without changes. Earlier label: 1.1.0.
 #
-# ../sources/Formal_News_Screening_Prompt_v1.1_system.md is the verbatim "SYSTEM / INSTRUCTIONS" payload of
+# ../../sources/Formal_News_Screening_Prompt_v1.1_system.md is the verbatim "SYSTEM / INSTRUCTIONS" payload of
 # news selection/Formal_News_Screening_Prompt_v1.1.md (criteria + 13 few-shot
 # examples), so the codebook is NOT re-rendered into the prompt
 # (render_codebook: false). Rule E1 (length) is applied in Python before any
@@ -13,7 +13,7 @@ version: "1"                # = Formal News Screening Prompt v1.1, verbatim
 description: "Include/Exclude screening with Screening Criteria v2.3 (v1: formal prompt v1.1 from docs/)."
 
 codebook: codebook.yaml
-instructions: ../sources/Formal_News_Screening_Prompt_v1.1_system.md
+instructions: ../../sources/Formal_News_Screening_Prompt_v1.1_system.md
 render_codebook: false
 output_instructions: null
 examples: null

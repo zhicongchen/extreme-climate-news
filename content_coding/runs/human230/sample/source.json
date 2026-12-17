@@ -1,0 +1,13 @@
+{
+  "workbook": "docs/Extreme_Weather_Human_Coding_230_Binary.xlsx",
+  "sheets": [
+    "Coder_A"
+  ],
+  "phases": null,
+  "n_articles": 48,
+  "per_sheet": {
+    "Coder_A": 48,
+    "Coder_B": 0
+  },
+  "created": "2026-12-16T09:53:55"
+}

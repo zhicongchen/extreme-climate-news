@@ -1,9 +1,13 @@
-rater,group,decision_rule,n_disagree_with_human
-v2 gpt6_1_terra,disagreement,E2,6
-v2 gpt6_1_terra,disagreement,E3,1
-v2 gpt6_1_terra,disagreement,E4,1
-v2 gpt6_1_terra,disagreement,Include,27
-v2 gpt6_1_terra,split,E2,5
-v2 gpt6_1_terra,split,E3,6
-v2 gpt6_1_terra,split,E4,1
-v2 gpt6_1_terra,split,Include,9
+model,decision_rule,direction,n
+GPT-6 Luna,Include,"v2 Include, human Exclude",58
+GPT-6 Luna,E2,"v2 Exclude, human Include",4
+GPT-6 Luna,E3,"v2 Exclude, human Include",3
+GPT-6 Luna,E4,"v2 Exclude, human Include",1
+GPT-6.1 Terra,Include,"v2 Include, human Exclude",38
+GPT-6.1 Terra,E2,"v2 Exclude, human Include",11
+GPT-6.1 Terra,E3,"v2 Exclude, human Include",7
+GPT-6.1 Terra,E4,"v2 Exclude, human Include",2
+GPT-6.1 Sol,Include,"v2 Include, human Exclude",46
+GPT-6.1 Sol,E2,"v2 Exclude, human Include",6
+GPT-6.1 Sol,E3,"v2 Exclude, human Include",5
+GPT-6.1 Sol,E4,"v2 Exclude, human Include",1

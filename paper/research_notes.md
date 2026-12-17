@@ -61,13 +61,15 @@ Content coding reads climate-media-llm-coding's Phase 1 output
 file is missing, run its `climate-media import` step, or switch `data:` in `task.yaml` to
 `docs/news selection/Included_Articles_1476_With_Policies.xlsx` (mapping given in the comments).
 Screening reads `rawdata/`, a copy of the file in `docs/news selection/`.
-Everything generated goes inside the task's own folder: `<task>/prompts/`, `<task>/runs/`, `<task>/samples/` and `<task>/validation/`. These folders can contain article text, so check before committing them.
+Everything generated goes inside the task's own folder: `<task>/prompts/<version>/build/` and `<task>/runs/<sample>/`, which holds the sample itself (`sample/`), the LLM runs on it and the `validate` reports (`validation/`). These folders can contain article text, so check before committing them.
 
 ## 2. Folder layout
 
 The workflow has two tasks, each in its own top-level folder. Each task holds its source
-documents, one folder per prompt version, and its outputs. The Python engine in `codes/` is
-shared by both tasks.
+documents (`sources/`: the codebook or criteria, with their own version numbers), one folder per
+prompt version under `prompts/`, and its outputs. A prompt version is one way of asking the model
+to apply the same codebook; its folder holds the files you edit, and `build/` inside it holds what
+`build-prompt` generates from them. The Python engine in `codes/` is shared by both tasks.
 
 | Task | v1 | v2 |
 |---|---|---|
@@ -91,30 +93,83 @@ shared by both tasks.
 │   └── reliability.py           pairwise comparison + Excel/Markdown report
 ├── news_selection/              Include/Exclude screening, criteria v2.3
 │   ├── sources/                 verbatim documents from docs/ (criteria v2.3, formal prompt v1.1) + SOURCES.yaml hashes
-│   ├── v1/                      docs-based: verbatim formal prompt (criteria + 13 examples); decision + reason
-│   ├── v2/                      criterion checklist with evidence, decision derived in code
-│   │   ├── task.yaml            prompt parts, output contract, data, prefilter
-│   │   ├── instructions.md, output_instructions.md, operational_notes.md (DRAFT), schema.json
-│   │   ├── codebook.yaml        model variables + derived variables (decision, decision_rule, checklist answers)
-│   │   └── examples.yaml        8 contrastive demonstrations (verbatim excerpts; DRAFT checklist answers)
-│   ├── prompts/v1/, prompts/v2/ build-prompt output
-│   ├── samples/                 validation samples + coding sheets (pilot_450_v2_check: version-comparison subset)
-│   └── runs/pilot_450/          450-article pilot: v1_<model>/, v2_<model>/ run folders, merge/compare/plot scripts
+│   ├── prompts/
+│   │   ├── v1/                  docs-based: verbatim formal prompt (criteria + 13 examples); decision + reason
+│   │   │   ├── task.yaml, codebook.yaml
+│   │   │   └── build/           build-prompt output (generated)
+│   │   └── v2/                  criterion checklist with evidence, decision derived in code
+│   │       ├── task.yaml        prompt parts, output contract, data, prefilter
+│   │       ├── instructions.md, output_instructions.md, operational_notes.md (DRAFT), schema.json
+│   │       ├── codebook.yaml    model variables + derived variables (decision, decision_rule, checklist answers)
+│   │       ├── examples.yaml    8 contrastive demonstrations (verbatim excerpts; DRAFT checklist answers)
+│   │       └── build/           build-prompt output (generated)
+│   └── runs/pilot_450/          450-article pilot: merge/compare/plot scripts and their outputs
+│       ├── sample/              ids.csv (450), ids_v2_check.csv (145-article comparison subset), input_cases.csv (human decisions)
+│       └── v1_<model>/, v2_<model>/  run folders
 └── content_coding/              12-variable content analysis (codebook v0.4)
     ├── sources/                 verbatim snapshots from climate-media-llm-coding + UPSTREAM.yaml
-    ├── v1/                      docs-based: task.yaml, codebook.yaml, examples.yaml, additions/ (rationale field)
-    ├── prompts/v1/              build-prompt output
-    └── runs/pilot_60/v1_gpt-4.1/
+    ├── prompts/v1/              docs-based: task.yaml, codebook.yaml, examples.yaml, additions/ (rationale field)
+    │   └── build/               build-prompt output (generated)
+    └── runs/
+        ├── pilot_60/v1_gpt-4.1/
+        └── human230/            sample/ (48 Coder_A articles imported with `import-human`), v1_<model>/ runs, validation/
 ```
 
 `--task` names a prompt version (`news_selection/v1`, `news_selection/v2`); a bare task name works when
 the task has only one version (`content_coding`). `--run-name` is a folder under `<task>/runs/`,
-by convention `<sample>/<version>_<model>` (e.g. `pilot_450/v2_gpt6_1_terra`); `--sample` is a
-folder under `<task>/samples/`.
+by convention `<sample>/<version>_<model>` (e.g. `pilot_450/v2_gpt6_1_terra`); `--sample NAME` reads
+`<task>/runs/NAME/sample/ids.csv`.
 
 The version folders were renamed from earlier labels; run manifests written before the rename
 keep the old `task_version`. The earlier labels and the full prompt fingerprints are in §6; the
 prompt hash in every result identifies the version unambiguously.
+
+### Naming and file-organization conventions
+
+**Top level.** The repository root is the workflow root: every path is relative to it, and scripts
+run from it. There is one `.gitignore` (at the root) and one documentation file (this one, no
+separate README). `docs/` holds the research documents unchanged; the workflow copies from it but
+never writes to it. `rawdata/` holds full article texts and is not committed.
+
+**Task folders** are named after the research step in the study's own terms (`news_selection/`,
+`content_coding/`). The folder name is the task's address in `--task` (`news_selection/v2`). The
+`name:` field in `task.yaml` is separate: it is recorded in run manifests and in the schema name sent
+to the API, so it keeps its original value (`screening`) for continuity with past runs.
+
+**Inside a task:**
+
+| Folder | Holds | Edited by hand? |
+|---|---|---|
+| `sources/` | verbatim source documents (the codebook or criteria) + SHA-256 hashes | no: change at the source, then re-sync |
+| `prompts/<vN>/` | one prompt version: `task.yaml`, `codebook.yaml`, prompt parts, examples | yes |
+| `prompts/<vN>/build/` | what `build-prompt` generates (`system_prompt.md`, `schema.json`, `example_messages.json`, `manifest.json`) | never: rebuild with `--force` |
+| `runs/<sample>/` | everything about one set of articles; full-scale coding uses `runs/full/` (no `sample/`) | – |
+| `runs/<sample>/sample/` | the article list (`ids.csv`) and human coding sheets | generated, then filled in by coders |
+| `runs/<sample>/<vN>_<model>/` | one LLM run (e.g. `pilot_450/v2_gpt6_1_terra`) | no |
+| `runs/<sample>/validation/` | reliability reports for the runs on that sample (`validation_<name>/` for extra comparisons) | no |
+
+**Three version numbers, kept apart:**
+
+| Version | Where | Example | Changes when |
+|---|---|---|---|
+| Codebook / criteria | inside `sources/` | criteria v2.3, codebook v0.4 | the research instrument changes; every prompt version using it is rebuilt |
+| Prompt version | folder `prompts/vN/` and `version:` in `task.yaml` | v1, v2 | a new way of asking the model gets a new folder; raise `version` after any change that reaches the model |
+| Prompt fingerprint | `prompt_sha256` in `build/manifest.json` and every result | `74ada9ce…` | automatically, whenever any text sent to the model changes |
+
+`codebook.yaml` in a version folder is not the codebook itself: it lists the output variables the
+code checks (QC, coding sheets, reliability), and its `version:` names the codebook version it follows.
+
+**Paths.** Paths inside `task.yaml` are relative to that file's folder (`../../sources/…`); all other
+paths (data, `source_repo`, `--coder` arguments, script comments) are relative to the repository root.
+
+**Records are never rewritten.** `run_manifest.json`, `results.jsonl` and run folders keep the names
+and paths in use when the run was made (`"task": "screening"`, old `workflow/…` paths, earlier labels
+such as `1.1.0`). A rename changes folders and documentation only; §6 maps earlier labels to current ones.
+
+**Words.** "Screening" remains the ordinary word for the activity (screening v2, `screening_checklist`,
+`merge_screening_ratings.py`); only the folder is called `news_selection`. "System prompt" means the
+system message only (the part identical for every article); the complete request for one article is
+`build/example_messages.json`, which contains article text and must be checked before committing.
 
 ## 3. Step by step
 
@@ -128,7 +183,7 @@ python run.py check-upstream            # what changed upstream?
 python run.py check-upstream --update   # copy new versions into sources/, re-pin hashes
 ```
 
-`content_coding/v1/codebook.yaml` is a structured copy of the same codebook used for QC, the
+`content_coding/prompts/v1/codebook.yaml` is a structured copy of the same codebook used for QC, the
 human coding sheets and the reliability report. Each variable has an `id` (JSON field), `type`
 (`single` / `multi` / `count` / `text`), the coding question, categories and rules. Every time a
 task loads, each variable and label in it is checked against the upstream schema and codebook
@@ -149,7 +204,7 @@ python run.py build-prompt                     # content_coding
 python run.py build-prompt --task news_selection/v2
 ```
 
-Writes `<task>/prompts/<version>/` once; if the folder exists it is skipped (`--force` rebuilds it): `system_prompt.md`, `schema.json`,
+Writes `<task>/prompts/<version>/build/` once; if the folder exists it is skipped (`--force` rebuilds it): `system_prompt.md`, `schema.json`,
 `example_messages.json` (a complete request for one article) and `manifest.json` (token estimate,
 upstream snapshot and upstream `prompt_version`).
 Read `system_prompt.md` once in full before the first paid run.
@@ -170,7 +225,7 @@ Prompt design:
 * Every result stores `prompt_sha256`, a hash of the system prompt + schema + examples + user
   template, so each coded article can be traced to the exact prompt version.
 
-Current estimate (content coding, all 1,476 articles; `content_coding/prompts/v1/manifest.json`):
+Current estimate (content coding, all 1,476 articles; `content_coding/prompts/v1/build/manifest.json`):
 ~3.6k-token static prefix + ~730 tokens per article on average (max ≈ 21k), ≈ 6.3M input tokens in
 total, ≈ 1.3M output tokens with rationales. Measured token usage of the pilot runs is in §7.
 
@@ -186,7 +241,7 @@ python run.py sample --name test  --n 150 --coders coderA coderB --exclude-sampl
 * Proportional stratified random sample by `region × outlet` (fixed seed, reproducible).
 * Sheets list `article_id` (Global_ID) and `include_id`.
 * Few-shot example articles and earlier samples are excluded automatically.
-* `<task>/samples/<name>/human_coding_<coder>.xlsx`: one row per article; single-
+* `<task>/runs/<name>/sample/human_coding_<coder>.xlsx`: one row per article; single-
   response variables have drop-downs, multiple-response variables have one 0/1 column per
   category, counts accept whole numbers; sheets `instructions` and `codebook` are included.
   Coders must work independently and blind to the LLM output.
@@ -219,13 +274,13 @@ A run folder refuses a different prompt or model (use a new `--run-name` for eac
 ```bash
 # human vs human (baseline), human vs LLM
 python run.py validate --name pilot_v1 \
-  --coder coderA=content_coding/samples/pilot/human_coding_coderA.xlsx \
-  --coder coderB=content_coding/samples/pilot/human_coding_coderB.xlsx \
+  --coder coderA=content_coding/runs/pilot/sample/human_coding_coderA.xlsx \
+  --coder coderB=content_coding/runs/pilot/sample/human_coding_coderB.xlsx \
   --coder gpt=content_coding/runs/pilot/v1_gpt-4.1 \
   --reference coderA
 
 # LLM run-to-run stability
-python run.py validate --name pilot_stability \
+python run.py validate --name stability \
   --coder r1=content_coding/runs/pilot/v1_gpt-4.1_x3@run1 \
   --coder r2=content_coding/runs/pilot/v1_gpt-4.1_x3@run2 \
   --coder r3=content_coding/runs/pilot/v1_gpt-4.1_x3@run3
@@ -233,7 +288,9 @@ python run.py validate --name pilot_stability \
 
 `--coder` accepts a human Excel sheet, an LLM run folder (`coded.csv`), `results.jsonl`, or any CSV
 in the same wide format (e.g. an adjudicated gold-standard sheet); paths are relative to
-the repository root. Report in `<task>/validation/<name>/`:
+the repository root. Report in `<task>/runs/<sample>/validation/`; the sample folder is inferred from the coder paths
+(`runs/<sample>/…`), otherwise pass `--run-group <sample>`. `--name X` writes `validation_X/` for a second comparison;
+`--force` overwrites:
 
 | sheet | content |
 |---|---|
@@ -242,6 +299,14 @@ the repository root. Report in `<task>/validation/<name>/`:
 | `all_coders_alpha` | α across all coders (≥ 3 coders) |
 | `confusion_matrices` | single-response variables |
 | `disagreements` | every disagreeing article with both values and the LLM rationale → material for revising the prompt / codebook |
+
+`validate` also draws two figures into the same folder (`python run.py plot-validation --run-group <sample>` redraws them):
+`variable_agreement.png/.pdf` (per variable, each coder vs the reference: Krippendorff's α and Cronbach's α, each with
+its bootstrap 95% CI; gray diamond = mean between the other coders) and `category_agreement.png/.pdf` (every
+categorical variable, per category: % of articles on which each coder made the same yes/no decision as the reference).
+Cronbach's α (`cronbach_alpha` in `variable_summary`) treats the two coders as items, on one-vs-rest 0/1 indicators
+for single-response variables, pooled article x category 0/1 decisions for multi-response, and the counts for count
+variables. It measures consistency, not exact agreement: it stays high when one coder is systematically higher.
 
 How the indices are computed:
 
@@ -290,16 +355,16 @@ and the researchers' example reasons; they are marked DRAFT for researcher revie
 
 ```bash
 python run.py build-prompt --task news_selection/v2
-python run.py code --task news_selection/v2 --sample pilot_450_v2_check \
+python run.py code --task news_selection/v2 --ids-file news_selection/runs/pilot_450/sample/ids_v2_check.csv \
     --run-name pilot_450/v2_gpt6_1_terra --model gpt-6.1-terra
 python news_selection/runs/pilot_450/compare_v1_v2.py        # v1 vs v2 against the human, by group
 python news_selection/runs/pilot_450/plot_compare_v1_v2.py   # figures of the comparison
-python run.py validate --task news_selection/v2 --coder human=news_selection/samples/screen_test/human_coding_coderA.xlsx \
+python run.py validate --task news_selection/v2 --coder human=news_selection/runs/screen_test/sample/human_coding_coderA.xlsx \
                        --coder gpt=news_selection/runs/screen_test/v2_gpt6_1_terra --reference human
 python run.py batch prepare --task news_selection/v2 --all --run-name full/v2_gpt6_1_terra --submit
 ```
 
-`news_selection/samples/pilot_450_v2_check/ids.csv` holds the version-comparison subset of the
+`news_selection/runs/pilot_450/sample/ids_v2_check.csv` holds the version-comparison subset of the
 450-article pilot: the 39 articles where all three v1 models agreed with each other but not with
 the human, 60 controls where they agreed with the human, and 46 articles on which the v1 models
 split. Demonstration articles of either version are excluded. The subset over-represents hard cases,
@@ -330,7 +395,7 @@ disagreements with the human with a tentative pattern and an empty `researcher_r
 
 Technical details moved out of `docs/Tables and Figures.docx` (Dec 15, 2026). The figures come from
 the run folders under `news_selection/runs/pilot_450/` and `content_coding/runs/pilot_60/`
-(`summary.json`, `run_manifest.json`) and from the prompt manifests under `*/prompts/`.
+(`summary.json`, `run_manifest.json`) and from the prompt manifests under `*/prompts/*/build/`.
 
 ## 6. Prompt versions, earlier labels, and fingerprints
 
@@ -466,14 +531,14 @@ relative to the repository root; the folder tree is in §2.
 | Derives the screening v2 decision from the checklist | `codes/derive.py` |
 | Quality-control checks | `codes/qc.py` |
 | Task folders | `news_selection/`, `content_coding/` |
-| Inside a task folder | `sources/` (verbatim source documents), `v1/`, `v2/` (one folder per prompt version), `prompts/`, `runs/`, `samples/`, `validation/` (outputs) |
-| Files that make up a prompt version, its user-message template and input data | `<task>/<version>/task.yaml` |
-| Structured copy of the codebook (QC, human coding sheets, reliability) | `<task>/<version>/codebook.yaml` |
+| Inside a task folder | `sources/` (verbatim source documents), `prompts/v1/`, `prompts/v2/` (one folder per prompt version, generated files in its `build/`), `runs/<sample>/` (the sample in `sample/`, its LLM runs and `validation/` reports) |
+| Files that make up a prompt version, its user-message template and input data | `<task>/prompts/<version>/task.yaml` |
+| Structured copy of the codebook (QC, human coding sheets, reliability) | `<task>/prompts/<version>/codebook.yaml` |
 | Source snapshots and their SHA-256 hashes | `news_selection/sources/SOURCES.yaml`, `content_coding/sources/UPSTREAM.yaml` |
 | Drift check against the content-coding project | `python run.py check-upstream` |
-| Workflow additions kept apart from the sources | `content_coding/v1/additions/rationale.md`, `news_selection/v2/operational_notes.md` |
-| Screening v2 demonstrations | `news_selection/v2/examples.yaml` |
-| Content-coding demonstrations (none yet) | `content_coding/v1/examples.yaml` |
+| Workflow additions kept apart from the sources | `content_coding/prompts/v1/additions/rationale.md`, `news_selection/prompts/v2/operational_notes.md` |
+| Screening v2 demonstrations | `news_selection/prompts/v2/examples.yaml` |
+| Content-coding demonstrations (none yet) | `content_coding/prompts/v1/examples.yaml` |
 | Workflow diagram (Figure S1) | `workflow.png`, drawn by `plot_workflow.py` |
 
 ### 9.2 Data and results
@@ -485,7 +550,8 @@ relative to the repository root; the folder tree is in §2.
 | 450-article screening pilot (all runs) | `news_selection/runs/pilot_450/` (`v1_gpt6_luna/`, `v1_gpt6_1_terra/`, `v1_gpt6_1_sol/`, `v2_gpt6_1_terra/`) |
 | Merged ratings and reliability (Figure S2) | `merge_screening_ratings.py`, `plot_reliability_alpha.py` → `reliability_alpha.csv`, `reliability_alpha.png` (in `pilot_450/`) |
 | v1 vs. v2 comparison (Figures S3, S4) | `compare_v1_v2.py`, `plot_compare_v1_v2.py` → `compare_v1_v2.csv`, `compare_v2_rules.csv`, `compare_v1_v2_agreement.png`, `compare_v2_diagnostics.png` (in `pilot_450/`) |
-| Comparison subset article list (145 articles) | `news_selection/samples/pilot_450_v2_check/ids.csv` |
+| 450-article list and human decisions | `news_selection/runs/pilot_450/sample/ids.csv`, `input_cases.csv` |
+| Comparison subset article list (145 articles) | `news_selection/runs/pilot_450/sample/ids_v2_check.csv` |
 | Review sheet of the 56 v2 disagreements (evidence summary, tentative pattern, empty column for researcher rulings) | `news_selection/runs/pilot_450/v2_review_cases.csv` |
 | Content-coding 60-article pipeline test | `content_coding/runs/pilot_60/v1_gpt-4.1/` |
 
@@ -494,7 +560,7 @@ relative to the repository root; the folder tree is in §2.
 The supplementary materials describe the outputs in plain words. The JSON field names are listed
 here. All schemas are sent as `response_format` (`json_schema`, `strict: true`): every property is
 required, labels are enumerated and no additional properties are allowed. Schema files:
-`<task>/prompts/<version>/schema.json`.
+`<task>/prompts/<version>/build/schema.json`.
 
 ### 10.1 Screening v1
 
@@ -522,7 +588,7 @@ required, labels are enumerated and no additional properties are allowed. Schema
 
 Each `evidence` field holds verbatim excerpts in the original language, or an empty string, and is
 written before its `answer`. Variables derived in code from the checklist (`codes/derive.py`, function
-`screening_checklist`; defined in `news_selection/v2/codebook.yaml` with `derived: true`):
+`screening_checklist`; defined in `news_selection/prompts/v2/codebook.yaml` with `derived: true`):
 
 | Derived variable | Values | Described in the doc as |
 |---|---|---|

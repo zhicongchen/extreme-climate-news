@@ -1,0 +1,4 @@
+﻿article_id,run,severity,check,variable,message
+MDN-00460,1,error,empty_array,issue_frame,empty array; use an absence/Unclear category or null
+MDN-01635,1,error,empty_array,issue_frame,empty array; use an absence/Unclear category or null
+ODN-00112,1,warning,consistency,response_type,response_efficacy = Not Applicable requires response_type = [No response discussed]

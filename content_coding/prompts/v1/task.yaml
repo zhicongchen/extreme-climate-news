@@ -1,9 +1,9 @@
 # Task: full-text content analysis of included news articles.
 #
 # Built on content anlysis/climate-media-llm-coding but runs independently:
-#   * ../sources/ holds VERBATIM snapshots of that project's codebook, system
+#   * ../../sources/ holds VERBATIM snapshots of that project's codebook, system
 #     instructions, output instructions, prompt template and JSON schema
-#     (provenance + SHA-256 in ../sources/UPSTREAM.yaml). Nothing in that project
+#     (provenance + SHA-256 in ../../sources/UPSTREAM.yaml). Nothing in that project
 #     is imported or modified. `python run.py check-upstream` reports drift.
 #   * the input data is that project's Phase 1 normalized dataset, so every
 #     result carries its stable Include_ID (INC-0001 ...).
@@ -17,21 +17,21 @@ version: "1"                # earlier label: 1.0.0
 description: "Multi-dimensional coding of extreme-weather news (12 variables, codebook v0.4)."
 
 # --- prompt parts (system message, in this order) -------------------------
-instructions: ../sources/system_instructions.txt        # verbatim
-codebook_text: ../sources/codebook_v0.4_pilot.md        # embedded verbatim
-output_instructions: ../sources/output_instructions.txt # verbatim
+instructions: ../../sources/system_instructions.txt        # verbatim
+codebook_text: ../../sources/codebook_v0.4_pilot.md        # embedded verbatim
+output_instructions: ../../sources/output_instructions.txt # verbatim
 additions: [additions/rationale.md]                   # appended only if include_rationale
 examples: examples.yaml                               # few-shot user/assistant turns (empty = zero-shot)
 
 # --- output contract -------------------------------------------------------
-schema: ../sources/coding_output.schema.json  # upstream schema used as-is (rationale inserted if enabled)
+schema: ../../sources/coding_output.schema.json  # upstream schema used as-is (rationale inserted if enabled)
 output_id_field: global_id                  # as in the upstream schema
 codebook: codebook.yaml                     # structured copy for QC, coding sheets, reliability;
                                             # checked against the schema + codebook text at load
 include_rationale: true
 include_uncertainty_flags: true
 
-# User message = the ARTICLE section of ../sources/prompt_template.txt. It is
+# User message = the ARTICLE section of ../../sources/prompt_template.txt. It is
 # sent separately from the (identical-for-every-article) system message so
 # OpenAI's prompt caching can reuse the long prefix.
 user_template: |

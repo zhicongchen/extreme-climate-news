@@ -1,5 +1,5 @@
 # Output variables for screening v2. The criteria themselves are the verbatim
-# Screening Criteria v2.3 (../sources/Article_Screening_Criteria_v2.3.md).
+# Screening Criteria v2.3 (../../sources/Article_Screening_Criteria_v2.3.md).
 #
 #   * model variables  = what the model writes in `codes` (schema.json)
 #   * derived: true    = computed in code from the checklist (codes/derive.py,

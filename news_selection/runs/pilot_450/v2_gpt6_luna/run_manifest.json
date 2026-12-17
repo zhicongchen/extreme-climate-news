@@ -1,0 +1,28 @@
+{
+  "task": "screening",
+  "task_version": "2",
+  "codebook_version": "2.3",
+  "prompt_sha256": "74ada9ce9daee7a2dc888a5db2f2cdc0305550366a05eb5e48f8305a9291e23d",
+  "upstream": null,
+  "model": "gpt-6-luna",
+  "openai_config": {
+    "model": "gpt-6-luna",
+    "temperature": 0,
+    "top_p": null,
+    "seed": 20261202,
+    "reasoning_effort": null,
+    "reasoning_model_prefixes": [
+      "o1",
+      "o3",
+      "o4",
+      "gpt-5",
+      "gpt-6"
+    ],
+    "max_completion_tokens": 16000,
+    "max_workers": 4,
+    "timeout": 600,
+    "max_retries": 5,
+    "extra_body": {}
+  },
+  "created": "2026-12-17T04:07:36+00:00"
+}

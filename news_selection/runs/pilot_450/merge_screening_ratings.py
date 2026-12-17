@@ -5,7 +5,7 @@
 
 Works on the folder it sits in, so it needs no API access and no run name.
 
-Reads  input_cases.csv  (article_id, Sample_ID, Human_Decision, AI_Decision, Agreement,
+Reads  sample/input_cases.csv  (article_id, Sample_ID, Human_Decision, AI_Decision, Agreement,
 AI_Exclusion_Criterion, in_pilot_97; built from Human_AI_Screening_Comparison_450.xlsx) and
 the coded.csv of every model run listed in MODEL_RUNS (one subfolder per prompt version and model:
 v1_gpt6_luna/, v1_gpt6_1_terra/, v1_gpt6_1_sol/, ...), and writes merged_results.csv and reliability_alpha.csv here:
@@ -13,7 +13,7 @@ v1_gpt6_luna/, v1_gpt6_1_terra/, v1_gpt6_1_sol/, ...), and writes merged_results
 The gpt6_luna ratings of the 97 cases in in_pilot_97 come from the earlier pilot_97_disagreement
 run (same prompt hash and model); the other 353 were coded later into v1_gpt6_luna/results.jsonl.
 Other models were run on all 450 with the same prompt, e.g.
-    python run.py code --task news_selection/v1 --ids-file news_selection/runs/pilot_450/ids_450.csv \
+    python run.py code --task news_selection/v1 --sample pilot_450 \
         --run-name pilot_450/v1_gpt6_1_terra --model gpt-6.1-terra
 
     article_id, sample_id, human, gpt_chat, gpt6_luna, gpt6_1_terra, gpt6_1_sol   <- ratings, Include = 1 / Exclude = 0
@@ -71,7 +71,7 @@ def main() -> None:
     a = ap.parse_args()
 
     run = RUN
-    cases = pd.read_csv(run / "input_cases.csv", dtype=str)
+    cases = pd.read_csv(run / "sample" / "input_cases.csv", dtype=str)
     arts = load_articles(load_task(a.task))
     master = arts.set_index("article_id")
 

@@ -1,3 +1,9 @@
 ﻿article_id,run,severity,check,variable,message
 SEN-00064,1,warning,evidence_not_verbatim,checklist.q3_forecast_or_notice_only.evidence,excerpt not found in the article: '工作人员帮女孩提着行李，通过电话与她的朋友取得了联系，详细说明了情况并确认了地址'
 STD-00420,1,warning,evidence_not_verbatim,checklist.q2_inclusion_criteria.evidence,excerpt not found in the article: '署方在雨季来临前，会率先巡查全港水浸黑点并清理渠道，同时检测树木健康、修剪高风险树木'
+JVK-00364,1,warning,evidence_not_verbatim,checklist.q1_extreme_weather_substantive.evidence,excerpt not found in the article: '市政署昨日上午十一时举行记者会，介绍于风雨季来临前以及台风暴雨期间在树木管护、垃圾清运以及下水道维护做了一系列工作部署'
+STD-00872,1,warning,evidence_not_verbatim,checklist.q6_disaster_without_weather_cause.evidence,excerpt not found in the article: '事件不涉及MiC组件问题，属铁器施工工序问题'
+MDN-00838,1,warning,evidence_not_verbatim,checklist.q4_incidental_or_unrelated.evidence,excerpt not found in the article: '台气象部门七日下午针对十五县市发布豪雨特报'
+JVK-00038,1,warning,evidence_not_verbatim,checklist.q5_geographic_basis.evidence,excerpt not found in the article: '江西省基恩市遂川县连日暴雨引发多处泥石流和山体滑坡'
+JVK-00119,1,warning,evidence_not_verbatim,checklist.q1_extreme_weather_substantive.evidence,excerpt not found in the article: '向中国红十字会的十万美元捐款，用于支持中方抗洪救灾'
+JVK-00119,1,warning,evidence_not_verbatim,checklist.q3_forecast_or_notice_only.evidence,excerpt not found in the article: '向中国红十字会的十万美元捐款，用于支持中方抗洪救灾'

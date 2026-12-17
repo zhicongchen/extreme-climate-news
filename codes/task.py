@@ -11,8 +11,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]          # repository root
 # Each task is a top-level folder of the repository (news_selection/, content_coding/)
-# holding sources/, one folder per prompt version (v1/, v2/, ...: task.yaml
-# inside) and its outputs (prompts/, runs/, samples/, validation/).
+# holding sources/ (verbatim research documents), prompts/ with one folder per
+# prompt version (prompts/v1/, prompts/v2/, ...: task.yaml inside, build-prompt
+# output in its build/), and runs/ with one folder per set of articles:
+# runs/<sample>/sample/ (ids + human coding), runs/<sample>/<version>_<model>/
+# (LLM runs) and runs/<sample>/validation/ (validate reports).
 
 CODED_TYPES = ("single", "multi", "count")           # compared in reliability analysis
 ALL_TYPES = CODED_TYPES + ("text",)
@@ -117,8 +120,8 @@ class Task:
 
     @property
     def family_dir(self) -> Path:
-        """<task>/ (holds sources/, the version folders and the task's outputs)."""
-        return self.dir.parent
+        """<task>/ (holds sources/, prompts/<version>/ and the task's outputs)."""
+        return self.dir.parent.parent
 
     @property
     def sources_dir(self) -> Path:
@@ -132,11 +135,16 @@ class Task:
 
     @property
     def version_label(self) -> str:
-        """Name of the version folder, e.g. "v2" (used for prompts/<v>/ and run names)."""
+        """Name of the version folder, e.g. "v2" (used for run names)."""
         return self.dir.name
 
+    @property
+    def build_dir(self) -> Path:
+        """<task>/prompts/<version>/build/: build-prompt output (generated, never edited)."""
+        return self.dir / "build"
+
     def out_dir(self, kind: str) -> Path:
-        """<task>/<kind>/: prompts, runs, samples or validation of this task."""
+        """<task>/<kind>/ of this task, e.g. runs."""
         return self.family_dir / kind
 
     @property
@@ -208,13 +216,15 @@ def _parse_variable(d: dict) -> Variable:
 
 
 def _versions(family: Path) -> list[Path]:
-    if not family.is_dir():
+    """Version folders of a task: <task>/prompts/<version>/ holding task.yaml."""
+    pdir = family / "prompts"
+    if not pdir.is_dir():
         return []
-    return sorted((d for d in family.iterdir() if d.is_dir() and (d / "task.yaml").exists()), key=lambda d: d.name)
+    return sorted((d for d in pdir.iterdir() if d.is_dir() and (d / "task.yaml").exists()), key=lambda d: d.name)
 
 
 def resolve_task_dir(name_or_path: str) -> Path:
-    """A task is a version folder holding task.yaml: <task>/<version>/.
+    """A task is a version folder holding task.yaml: <task>/prompts/<version>/.
 
     Accepts "news_selection/v2", a path to such a folder, or a bare task name when
     that task has exactly one version (e.g. "content_coding").
@@ -222,10 +232,13 @@ def resolve_task_dir(name_or_path: str) -> Path:
     p = Path(name_or_path)
     if p.is_dir() and (p / "task.yaml").exists():
         return p.resolve()
+    parts = Path(name_or_path).parts
+    if len(parts) == 2:                              # "<task>/<version>"
+        v = ROOT / parts[0] / "prompts" / parts[1]
+        if (v / "task.yaml").exists():
+            return v
     p = ROOT / name_or_path
-    if (p / "task.yaml").exists():
-        return p
-    if p.is_dir():
+    if len(parts) == 1 and p.is_dir():
         versions = _versions(p)
         if len(versions) == 1:
             return versions[0]

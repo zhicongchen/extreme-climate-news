@@ -1,0 +1,191 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "article_id": {
+      "type": "string",
+      "description": "The Article ID from the input, copied exactly."
+    },
+    "checklist": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Answered in order; each evidence field is written before its answer.",
+      "properties": {
+        "primary_subject": {
+          "type": "string"
+        },
+        "q1_extreme_weather_substantive": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "string",
+              "enum": [
+                "Yes",
+                "No"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "answer"
+          ],
+          "additionalProperties": false
+        },
+        "q2_inclusion_criteria": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "I1",
+                  "I2",
+                  "I3",
+                  "I4",
+                  "None"
+                ]
+              }
+            }
+          },
+          "required": [
+            "evidence",
+            "answer"
+          ],
+          "additionalProperties": false
+        },
+        "q3_forecast_or_notice_only": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "string",
+              "enum": [
+                "Yes",
+                "No"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "answer"
+          ],
+          "additionalProperties": false
+        },
+        "q4_incidental_or_unrelated": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "string",
+              "enum": [
+                "Yes",
+                "No"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "answer"
+          ],
+          "additionalProperties": false
+        },
+        "q5_geographic_basis": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "string",
+              "enum": [
+                "Study region (a)",
+                "Nationwide analysis (b)",
+                "Global or unrestricted analysis (c)",
+                "Specific events outside the study region",
+                "Not applicable"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "answer"
+          ],
+          "additionalProperties": false
+        },
+        "q6_disaster_without_weather_cause": {
+          "type": "object",
+          "properties": {
+            "evidence": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "string",
+              "enum": [
+                "Yes",
+                "No"
+              ]
+            }
+          },
+          "required": [
+            "evidence",
+            "answer"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "primary_subject",
+        "q1_extreme_weather_substantive",
+        "q2_inclusion_criteria",
+        "q3_forecast_or_notice_only",
+        "q4_incidental_or_unrelated",
+        "q5_geographic_basis",
+        "q6_disaster_without_weather_cause"
+      ]
+    },
+    "codes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model_decision": {
+          "type": "string",
+          "enum": [
+            "Include",
+            "Exclude"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "case_clarity": {
+          "type": "string",
+          "enum": [
+            "Clear",
+            "Borderline"
+          ]
+        }
+      },
+      "required": [
+        "model_decision",
+        "reason",
+        "case_clarity"
+      ]
+    }
+  },
+  "required": [
+    "article_id",
+    "checklist",
+    "codes"
+  ]
+}

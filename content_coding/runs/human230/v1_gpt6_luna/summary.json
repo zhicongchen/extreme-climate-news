@@ -1,0 +1,22 @@
+{
+  "n_records": 48,
+  "status": {
+    "ok": 48
+  },
+  "models_returned": {
+    "gpt-6-luna": 48
+  },
+  "prompt_sha256": [
+    "66f42e614ff8a9d9fa46f59d2c8ee10c37628fef8f14467196c9fe53188953f0"
+  ],
+  "tokens": {
+    "prompt_tokens": 261707,
+    "completion_tokens": 95230,
+    "cached_tokens": 208296,
+    "reasoning_tokens": 67112
+  },
+  "qc": {
+    "error:empty_array": 2,
+    "warning:consistency": 1
+  }
+}

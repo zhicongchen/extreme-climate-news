@@ -10,6 +10,7 @@ Wide format (one row per article):
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Iterable, Optional
 
@@ -143,12 +144,113 @@ def _parse_binary(x):
     raise ValueError(f"not a 0/1 value: {x!r}")
 
 
+ID_ALIASES = ("article_id", "Global_ID", "global_id", "std_article_id")
+_QCOL = re.compile(r"^\s*Q(\d+)\b[^|]*?(?:\|\s*(.+?))?\s*$")
+
+
+def _question_header(col) -> Optional[tuple[int, Optional[str]]]:
+    """'Q6 News Sources | Government' -> (6, 'Government'); 'Q3 Climate Change Linkage' -> (3, None)."""
+    m = _QCOL.match(str(col))
+    return (int(m.group(1)), m.group(2)) if m else None
+
+
+def is_question_sheet(df: pd.DataFrame) -> bool:
+    """True for a binary human-coding sheet (Global_ID + 'Qn Variable | Category' columns)."""
+    return any(c in df.columns for c in ID_ALIASES) and any(_question_header(c) for c in df.columns)
+
+
+def normalize_question_sheet(task: Task, df: pd.DataFrame, name: str = "") -> tuple[pd.DataFrame, list[str]]:
+    """Rename the columns of a binary human-coding workbook to the canonical wide format.
+
+    The workbook (e.g. docs/Extreme_Weather_Human_Coding_230_Binary.xlsx, one sheet per
+    coder) labels columns by codebook question number:
+        Global_ID                               -> article_id
+        Q3 Climate Change Linkage               -> climate_change_linkage
+        Q6 News Sources | Government            -> news_sources__Government
+    Question numbers are matched to codebook.yaml `number`; category labels are matched
+    ignoring case and spacing. Unmatched Q columns are reported as problems.
+    """
+    problems: list[str] = []
+    by_num = {v.number: v for v in task.coded_variables if v.number is not None}
+    ren: dict[str, str] = {}
+    if "article_id" not in df.columns:
+        src = next(c for c in ID_ALIASES if c in df.columns)
+        ren[src] = "article_id"
+    seen: set[str] = set()
+    for col in df.columns:
+        h = _question_header(col)
+        if not h:
+            continue
+        num, cat = h
+        v = by_num.get(num)
+        if v is None:
+            problems.append(f"{name}: column {col!r} has no codebook variable Q{num}")
+            continue
+        if v.type == "multi":
+            if cat is None:
+                problems.append(f"{name}: column {col!r} lacks a '| Category' part for multi-response Q{num}")
+                continue
+            canon = {_norm(lbl): lbl for lbl in v.labels}
+            if _norm(cat) not in canon:
+                problems.append(f"{name}: column {col!r}: {cat!r} is not a category of {v.id}")
+                continue
+            target = v.column(canon[_norm(cat)])
+        else:
+            if cat is not None:
+                problems.append(f"{name}: column {col!r}: Q{num} ({v.id}) is {v.type}, not multi-response")
+                continue
+            target = v.id
+        if target in seen:
+            problems.append(f"{name}: column {col!r} duplicates {target}")
+            continue
+        seen.add(target)
+        ren[col] = target
+    expected = {c for v in task.coded_variables if v.human for c in v.columns}
+    missing = sorted(expected - seen)
+    if missing:
+        problems.append(f"{name}: no column for {len(missing)} codebook field(s), e.g. {missing[:5]}")
+    for c in ("Headline", "Phase"):
+        if c in df.columns:
+            ren[c] = c.lower()
+    return df.rename(columns=ren), problems
+
+
+def _split_sheet(path: Path) -> tuple[Path, Optional[str]]:
+    """'book.xlsx#Coder_A' -> (book.xlsx, 'Coder_A')."""
+    s = str(path)
+    if "#" in s:
+        p, sheet = s.rsplit("#", 1)
+        return Path(p), sheet
+    return path, None
+
+
+def read_coding_sheet(path: str | Path) -> pd.DataFrame:
+    """Read the coding sheet of a human workbook: `book.xlsx#Sheet`, the 'coding' sheet of a
+    `sample` template, or the only sheet that holds codes (ambiguous -> error)."""
+    path, sheet = _split_sheet(Path(path))
+    xl = pd.ExcelFile(path)
+    if sheet is not None:
+        if sheet not in xl.sheet_names:
+            raise KeyError(f"{path.name}: no sheet {sheet!r}. Sheets: {xl.sheet_names}")
+        return pd.read_excel(xl, sheet_name=sheet)
+    if "coding" in xl.sheet_names:
+        return pd.read_excel(xl, sheet_name="coding")
+    sheets = {s: pd.read_excel(xl, sheet_name=s) for s in xl.sheet_names}
+    cand = [s for s, d in sheets.items() if is_question_sheet(d)]
+    if len(cand) == 1:
+        return sheets[cand[0]]
+    if len(cand) > 1:
+        raise ValueError(f"{path.name} has several coder sheets {cand}; pick one with {path.name}#SHEET")
+    return sheets[xl.sheet_names[0]]
+
+
 def load_coding(task: Task, path: str | Path, run: Optional[int] = None) -> tuple[pd.DataFrame, list[str]]:
     """Read a coding file into the canonical wide table.
 
-    Accepts: results.jsonl (LLM), coded*.csv (LLM), human coding .xlsx/.csv.
+    Accepts: results.jsonl (LLM), coded*.csv (LLM), human coding .xlsx/.csv, including the
+    binary question-numbered workbook (pick a coder sheet with `book.xlsx#Coder_A`).
     Returns (table indexed by article_id, list of problems found).
-    Blank cells mean "not coded" (missing), not "absent".
+    Blank cells mean "not coded" (missing), not "absent". Rows without any code are dropped.
     """
     path = Path(path)
     problems: list[str] = []
@@ -157,11 +259,13 @@ def load_coding(task: Task, path: str | Path, run: Optional[int] = None) -> tupl
         if run is not None:
             recs = [r for r in recs if r.get("run", 1) == run]
         df = records_to_wide(task, recs)
-    elif path.suffix.lower().startswith(".xls"):
-        xl = pd.ExcelFile(path)
-        df = pd.read_excel(xl, sheet_name="coding" if "coding" in xl.sheet_names else 0)
+    elif _split_sheet(path)[0].suffix.lower().startswith(".xls"):
+        df = read_coding_sheet(path)
     else:
         df = pd.read_csv(path)
+    if is_question_sheet(df):
+        df, probs = normalize_question_sheet(task, df, path.name)
+        problems += probs
 
     if "run" in df.columns and df["run"].nunique() > 1:
         r = run or int(df["run"].min())
@@ -202,6 +306,9 @@ def load_coding(task: Task, path: str | Path, run: Optional[int] = None) -> tupl
             # A row with every category blank = not coded; with some filled, blanks = 0
             block = out[cols]
             any_filled = block.notna().any(axis=1)
+            partial = any_filled & block.isna().any(axis=1)
+            for aid, k in zip(out.loc[partial, "article_id"], block.loc[partial].isna().sum(axis=1)):
+                problems.append(f"{path.name} {aid} {v.id}: {k} of {len(cols)} category cell(s) blank, read as 0")
             out.loc[any_filled, cols] = block.loc[any_filled].fillna(0)
         elif v.type == "single":
             if v.id not in df.columns:
@@ -230,6 +337,20 @@ def load_coding(task: Task, path: str | Path, run: Optional[int] = None) -> tupl
             for i in np.where(bad.values)[0]:
                 problems.append(f"{path.name} row {i + 2} {v.id}: not a number {df[v.id].values[i]!r}")
             out[v.id] = num.values
+    # rows without a single code were not coded (e.g. the uncoded rows of a 230-row coder sheet)
+    coded_cols = [c for v in task.coded_variables for c in v.columns if c in out.columns]
+    filled = out[coded_cols].notna()
+    n_vars = {aid: sum(filled.loc[i, v.columns].any() for v in task.coded_variables if v.human)
+              for i, aid in zip(out.index, out["article_id"])}
+    total = sum(1 for v in task.coded_variables if v.human)
+    for aid, k in n_vars.items():
+        if 0 < k < total:
+            problems.append(f"{path.name} {aid}: only {k} of {total} variables coded")
+    empty = ~filled.any(axis=1)
+    if empty.any():
+        problems.append(f"{path.name}: dropped {int(empty.sum())} row(s) with no codes")
+    keep = ~empty.values
+    out, df = out[keep].reset_index(drop=True), df[keep].reset_index(drop=True)
     # keep useful extra columns (rationales, headline) for the disagreement sheet
     for c in df.columns:
         if c.startswith("rationale__") or c in ("headline", "Headline"):

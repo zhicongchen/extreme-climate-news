@@ -1,0 +1,13 @@
+﻿coders,variable,type,kripp_alpha,verdict
+"Coder_A, luna, terra, sol",weather_event,multi,0.8452736260063445,acceptable
+"Coder_A, luna, terra, sol",issue_frame,multi,0.6815991527667461,tentative
+"Coder_A, luna, terra, sol",climate_change_linkage,single,0.6726190476190477,tentative
+"Coder_A, luna, terra, sol",political_actor_mentions,count,0.771576352076629,tentative
+"Coder_A, luna, terra, sol",policy_document_mentions,count,0.6991812614326118,tentative
+"Coder_A, luna, terra, sol",news_sources,multi,0.7138194834362717,tentative
+"Coder_A, luna, terra, sol",affected_groups,multi,0.7238041805696362,tentative
+"Coder_A, luna, terra, sol",impact_domains,multi,0.8023759228661661,acceptable
+"Coder_A, luna, terra, sol",risk_severity,single,0.6418140300568212,revise
+"Coder_A, luna, terra, sol",response_type,multi,0.6658138108458989,revise
+"Coder_A, luna, terra, sol",response_efficacy,single,0.7312433243844,tentative
+"Coder_A, luna, terra, sol",news_tone,single,0.6226415094339622,revise

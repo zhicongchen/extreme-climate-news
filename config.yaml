@@ -18,10 +18,10 @@ openai:
   extra_body: {}              # any additional chat.completions parameters
 
 # Outputs are written inside each task folder (<task>/):
-#   prompts/<version>/  build-prompt output
-#   runs/<run-name>/    one folder per --run-name, e.g. runs/pilot_450/v2_gpt6_1_terra
-#   samples/<name>/     `sample` output (ids + human coding sheets)
-#   validation/<name>/  `validate` reports
+#   prompts/<version>/build/      build-prompt output
+#   runs/<sample>/sample/         `sample` / `import-human` output (ids + human coding sheets)
+#   runs/<sample>/<version>_<model>/  one LLM run (--run-name <sample>/<version>_<model>)
+#   runs/<sample>/validation/     `validate` report, next to the runs it compares
 
 validation:
   acceptable: 0.80            # Krippendorff (2004): alpha >= .800 -> reliable

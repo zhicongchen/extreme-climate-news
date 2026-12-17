@@ -1,0 +1,9 @@
+﻿article_id,run,severity,check,variable,message
+JVK-00053,1,warning,evidence_not_verbatim,checklist.q1_extreme_weather_substantive.evidence,excerpt not found in the article: '受熱帶氣旋與東北季風的共同影響，預料本澳今日風力逐漸增強，間中有驟雨及幾陣雷暴，雨帶影響期間將間中達六級及有陣風，因此，'
+JVK-00053,1,warning,evidence_not_verbatim,checklist.q2_inclusion_criteria.evidence,excerpt not found in the article: '請市民留意本局最新天氣資訊，適時做好預防措施'
+JVK-00053,1,warning,evidence_not_verbatim,checklist.q3_forecast_or_notice_only.evidence,excerpt not found in the article: '氣象局於昨傍晚六時半發出一號風球，預料今日（九月一日）開學日，凌晨至早上改發三號風球機會為中等；發出藍色風暴潮警告機會為'
+JVK-00053,1,warning,evidence_not_verbatim,checklist.q3_forecast_or_notice_only.evidence,excerpt not found in the article: '另外，地球物理氣象局綜合最新的模式預報資料，預測本澳今年秋季（九月至十一月）的平均氣溫將屬於正常至偏高；至於降雨方面，預'
+JVK-00053,1,warning,evidence_not_verbatim,checklist.q5_geographic_basis.evidence,excerpt not found in the article: '預料將於本周二（九月一日）初時在本澳以南約三百公里附近掠過'
+SEN-00209,1,warning,evidence_not_verbatim,checklist.q2_inclusion_criteria.evidence,excerpt not found in the article: '过去一年，深圳的生态故事已不只是治理污染，更在于重建人与环境之间细腻的联结'
+JVK-00364,1,warning,evidence_not_verbatim,checklist.q1_extreme_weather_substantive.evidence,excerpt not found in the article: '市政署昨日上午十一时举行记者会，介绍于风雨季来临前以及台风暴雨期间在树木管护、垃圾清运以及下水道维护做了一系列工作部署'
+SMD-00103,1,warning,evidence_not_verbatim,checklist.q2_inclusion_criteria.evidence,"excerpt not found in the article: '深圳地铁此番""逢包必检、逢人必查""引发的争议，本质上正是一线大城市在公共安全与日常通勤之间反复拉锯的一个缩影'"

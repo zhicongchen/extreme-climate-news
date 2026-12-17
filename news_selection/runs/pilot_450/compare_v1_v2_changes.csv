@@ -1,0 +1,4 @@
+model,n,changed,exclude_to_include,include_to_exclude,toward_human,away_from_human,net_toward_human
+GPT-6 Luna,450,26,19,7,14,12,2
+GPT-6.1 Terra,450,19,15,4,9,10,-1
+GPT-6.1 Sol,450,12,7,5,7,5,2
