@@ -279,20 +279,6 @@ def kripp_pair(a, b, level: str = "nominal") -> float:
     return 1.0 - d_o / d_e if d_e else np.nan
 
 
-def cronbach_alpha(*raters) -> float:
-    """Cronbach's alpha with raters as items: k/(k-1) * (1 - sum var_rater / var_sum).
-    Numeric codes; units missing for any rater are dropped. Measures consistency, not exact agreement."""
-    x = np.vstack([np.asarray(r, dtype=float).ravel() for r in raters])
-    x = x[:, ~np.isnan(x).any(axis=0)]
-    k = x.shape[0]
-    if k < 2 or x.shape[1] < 2:
-        return np.nan
-    total = x.sum(axis=0).var(ddof=1)
-    if total == 0:
-        return np.nan
-    return float(k / (k - 1) * (1 - x.var(axis=1, ddof=1).sum() / total))
-
-
 def bootstrap_idx(stat_idx: Callable[[np.ndarray], float], n: int, n_boot: int = 1000, seed: int = 42,
                   alpha: float = 0.05) -> tuple[float, float]:
     """Percentile CI where `stat_idx(indices)` recomputes the statistic on resampled units."""

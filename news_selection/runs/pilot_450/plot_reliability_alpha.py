@@ -3,7 +3,7 @@
 
     python news_selection/runs/pilot_450/plot_reliability_alpha.py      (from the repository root)
 
-Two panels over all 450 cases: Krippendorff's alpha (nominal) and Cronbach's alpha. Each rater
+Two panels over all 450 cases: percent agreement and Krippendorff's alpha (nominal). Each rater
 combination is a dot with its bootstrap 95% CI. Dashed lines mark Krippendorff's thresholds from config.yaml
 (.667 tentative, .800 acceptable). Writes reliability_alpha.png and .pdf next to this script.
 """
@@ -15,12 +15,13 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import yaml
 from matplotlib.lines import Line2D
+from matplotlib.ticker import PercentFormatter
 
 RUN = Path(__file__).resolve().parent
 ROOT = RUN.parents[2]
 
 NAMES = {"human": "Human", "gpt_chat": "GPT (chat)", "gpt6_luna": "GPT-6 Luna", "gpt6_1_terra": "GPT-6.1 Terra", "gpt6_1_sol": "GPT-6.1 Sol"}
-MEASURES = [("kripp", "Krippendorff's α (nominal)"), ("cronbach", "Cronbach's α")]
+MEASURES = [("agree", "Percent agreement"), ("kripp", "Krippendorff's α (nominal)")]
 
 INK, INK_2, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
 COLOR = "#257de0"   # one series: every comparison in the same hue
@@ -46,13 +47,13 @@ def main() -> None:
     df = df.iloc[sorted(range(len(df)), key=lambda i: order_key(df["rater_list"].iloc[i]))].reset_index(drop=True)
     thr = yaml.safe_load((ROOT / "config.yaml").read_text()).get("validation", {})
     n = int(df["n_units"].max())
-    est = {"kripp": "kripp_alpha_nominal", "cronbach": "cronbach_alpha"}
+    est = {"kripp": "kripp_alpha_nominal", "agree": "percent_agreement"}
     lo = min(df[f"{m}_ci95_low"].min() for m, _ in MEASURES)
     xmin = max(-1.0, (lo // 0.1) * 0.1 - 0.05) if lo < 0.95 else 0.9
 
     plt.rcParams.update({"font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": INK_2,
                          "xtick.color": INK_2, "ytick.color": INK, "text.color": INK})
-    fig, axes = plt.subplots(1, len(MEASURES), figsize=(10, 0.36 * len(df) + 1.6), sharey=True, sharex=True)
+    fig, axes = plt.subplots(1, len(MEASURES), figsize=(10, 0.36 * len(df) + 1.6), sharey=True)
 
     for ax, (m, mlabel) in zip(axes, MEASURES):
         for y, row in df.iterrows():
@@ -69,6 +70,8 @@ def main() -> None:
         ax.tick_params(axis="y", length=0)
         ax.set_ylim(len(df) - 0.5, -0.5)
         ax.set_xlim(xmin, 1.0)
+        if m == "agree":
+            ax.xaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
         ax.set_title(mlabel, fontsize=10, color=INK, loc="left")
     all_raters = set().union(*df["rater_list"])
     axes[0].set_yticks(range(len(df)), [label(r, all_raters) for r in df["rater_list"]])

@@ -89,11 +89,7 @@ def compare(
                 )
                 row["kappa_ci"] = M.bootstrap_ci(M.cohen_kappa, a, b, n_boot, seed)
                 row["alpha_ci"] = M.bootstrap_idx(lambda i: M.kripp_pair(pa_[i], pb_[i]), len(pa_), n_boot, seed)
-                # Cronbach's alpha on one-vs-rest 0/1 indicators (labels are nominal)
-                oa = (pa_[:, None] == np.array(v.labels, dtype=object)[None, :]).astype(float)
-                ob = (pb_[:, None] == np.array(v.labels, dtype=object)[None, :]).astype(float)
-                row["cronbach_alpha"] = M.cronbach_alpha(oa, ob)
-                row["cronbach_ci"] = M.bootstrap_idx(lambda i, oa=oa, ob=ob: M.cronbach_alpha(oa[i], ob[i]), len(pa_), n_boot, seed)
+                same_ = (pa_ == pb_).astype(float)
                 # one-vs-rest per category
                 for lbl in v.labels:
                     ba, bb = (pa_ == lbl).astype(float), (pb_ == lbl).astype(float)
@@ -141,9 +137,8 @@ def compare(
                     macro_f1=float(np.nanmean(f1s)) if f1s else np.nan,
                 )
                 row["alpha_ci"] = M.bootstrap_idx(pooled, len(ok), n_boot, seed)
+                same_ = (A_mat == B_mat).mean(axis=1)      # per article: share of identical category decisions
                 row["kappa_ci"] = (np.nan, np.nan)
-                row["cronbach_alpha"] = M.cronbach_alpha(A_mat, B_mat) if len(ok) else np.nan
-                row["cronbach_ci"] = M.bootstrap_idx(lambda i, Am=A_mat, Bm=B_mat: M.cronbach_alpha(Am[i], Bm[i]), len(ok), n_boot, seed)
 
             else:  # count
                 a = pd.to_numeric(da.loc[ids, v.id], errors="coerce").values
@@ -153,13 +148,12 @@ def compare(
                 row.update(n=len(pa_), kripp_alpha=M.kripp_pair(pa_, pb_, v.level), **M.count_stats(pa_, pb_))
                 row["percent_agreement"] = row.get("exact_agreement", np.nan)
                 row["alpha_ci"] = M.bootstrap_idx(lambda i: M.kripp_pair(pa_[i], pb_[i], v.level), len(pa_), n_boot, seed)
+                same_ = (pa_ == pb_).astype(float)
                 row["kappa_ci"] = (np.nan, np.nan)
-                row["cronbach_alpha"] = M.cronbach_alpha(pa_, pb_)
-                row["cronbach_ci"] = M.bootstrap_idx(lambda i: M.cronbach_alpha(pa_[i], pb_[i]), len(pa_), n_boot, seed)
 
+            row["agree_ci_low"], row["agree_ci_high"] = M.bootstrap_idx(lambda i, s=same_: float(np.mean(s[i])), len(same_), n_boot, seed)
             row["alpha_ci_low"], row["alpha_ci_high"] = row.pop("alpha_ci")
             row["kappa_ci_low"], row["kappa_ci_high"] = row.pop("kappa_ci")
-            row["cronbach_ci_low"], row["cronbach_ci_high"] = row.pop("cronbach_ci", (np.nan, np.nan))
             row["verdict"] = verdict(row.get("kripp_alpha", np.nan), th)
             var_rows.append(row)
 
@@ -197,8 +191,8 @@ def compare(
 
     var_df = pd.DataFrame(var_rows)
     lead = ["pair", "variable", "type", "n", "kripp_alpha", "alpha_ci_low", "alpha_ci_high", "cohen_kappa",
-            "kappa_ci_low", "kappa_ci_high", "cronbach_alpha", "cronbach_ci_low", "cronbach_ci_high",
-            "gwet_ac1", "percent_agreement", "verdict"]
+            "kappa_ci_low", "kappa_ci_high",
+            "gwet_ac1", "percent_agreement", "agree_ci_low", "agree_ci_high", "verdict"]
     var_df = var_df[[c for c in lead if c in var_df] + [c for c in var_df if c not in lead]]
     return {
         "variable_summary": var_df,
@@ -230,9 +224,9 @@ METRIC_NOTES = [
     ("kripp_alpha", "Krippendorff's alpha (Hayes & Krippendorff, 2007). Nominal for categories; ratio (default) for counts. Multi-response: pooled over all article x category 0/1 decisions."),
     ("alpha_ci_low/high", "95% percentile bootstrap CI, resampling articles."),
     ("cohen_kappa", "Cohen's kappa. Multi-response: mean of per-category kappas (undefined categories skipped)."),
-    ("cronbach_alpha", "Cronbach's alpha with the two coders as items (k/(k-1) * (1 - sum var_coder / var_sum)); 95% CI by bootstrap. Consistency, not exact agreement: a coder who is systematically higher can still score high. Single-response: one-vs-rest 0/1 indicators pooled; multi-response: pooled article x category 0/1 decisions; counts: the counts."),
     ("gwet_ac1", "Gwet's AC1; stable when a category is very rare or very common (kappa paradox)."),
-    ("percent_agreement", "Share of identical decisions (multi-response: per article x category)."),
+    ("percent_agreement", "Share of identical decisions (multi-response: per article x category; counts: identical counts)."),
+    ("agree_ci_low/high", "95% percentile bootstrap CI of percent_agreement, resampling articles."),
     ("exact_match / mean_jaccard", "Multi-response: identical label sets / mean Jaccard overlap of the label sets."),
     ("precision / recall / f1", "coder_b judged against coder_a (put the human or gold standard as --reference so it is coder_a)."),
     ("icc_2_1 / mae / within1_agreement", "Count variables: ICC(2,1) absolute agreement; mean absolute error; share within +-1."),
@@ -266,13 +260,12 @@ def write_report(results: dict[str, pd.DataFrame], out_dir: Path, meta: dict, pr
     if problems:
         lines += [f"**{len(problems)} input problem(s)** — see README sheet.", ""]
     for pair, g in vs.groupby("pair", sort=False):
-        lines += [f"## {pair}", "", "| variable | type | n | α [95% CI] | Cronbach α [95% CI] | κ | AC1 | % agree | verdict |", "|---|---|---|---|---|---|---|---|---|"]
+        lines += [f"## {pair}", "", "| variable | type | n | α [95% CI] | κ | AC1 | % agree [95% CI] | verdict |", "|---|---|---|---|---|---|---|---|"]
         for _, r in g.iterrows():
             def f(x):
                 return "—" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.3f}"
             lines.append(f"| {r['variable']} | {r['type']} | {r['n']} | {f(r['kripp_alpha'])} [{f(r['alpha_ci_low'])}, {f(r['alpha_ci_high'])}] | "
-                         f"{f(r.get('cronbach_alpha'))} [{f(r.get('cronbach_ci_low'))}, {f(r.get('cronbach_ci_high'))}] | "
-                         f"{f(r.get('cohen_kappa'))} | {f(r.get('gwet_ac1'))} | {f(r.get('percent_agreement'))} | {r['verdict']} |")
+                         f"{f(r.get('cohen_kappa'))} | {f(r.get('gwet_ac1'))} | {f(r.get('percent_agreement'))} [{f(r.get('agree_ci_low'))}, {f(r.get('agree_ci_high'))}] | {r['verdict']} |")
         lines.append("")
     if len(results["all_coders_alpha"]):
         lines += ["## All coders (Krippendorff's α)", "", results["all_coders_alpha"].to_markdown(index=False) if _has_tabulate() else results["all_coders_alpha"].to_string(index=False), ""]

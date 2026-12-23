@@ -294,19 +294,16 @@ the repository root. Report in `<task>/runs/<sample>/validation/`; the sample fo
 
 | sheet | content |
 |---|---|
-| `variable_summary` | per pair × variable: **Krippendorff's α** with bootstrap 95% CI, **Cohen's κ** (+CI), **Gwet's AC1**, % agreement, verdict; multi-response adds exact match, mean Jaccard, micro/macro F1; counts add ICC(2,1), Pearson/Spearman, MAE, exact and ±1 agreement |
+| `variable_summary` | per pair × variable: **Krippendorff's α** with bootstrap 95% CI, **Cohen's κ** (+CI), **Gwet's AC1**, % agreement (+CI), verdict; multi-response adds exact match, mean Jaccard, micro/macro F1; counts add ICC(2,1), Pearson/Spearman, MAE, exact and ±1 agreement |
 | `category_summary` | per category: prevalence for each coder, κ, α, AC1, precision / recall / F1 (coder_b vs reference) |
 | `all_coders_alpha` | α across all coders (≥ 3 coders) |
 | `confusion_matrices` | single-response variables |
 | `disagreements` | every disagreeing article with both values and the LLM rationale → material for revising the prompt / codebook |
 
 `validate` also draws two figures into the same folder (`python run.py plot-validation --run-group <sample>` redraws them):
-`variable_agreement.png/.pdf` (per variable, each coder vs the reference: Krippendorff's α and Cronbach's α, each with
-its bootstrap 95% CI; gray diamond = mean between the other coders) and `category_agreement.png/.pdf` (every
-categorical variable, per category: % of articles on which each coder made the same yes/no decision as the reference).
-Cronbach's α (`cronbach_alpha` in `variable_summary`) treats the two coders as items, on one-vs-rest 0/1 indicators
-for single-response variables, pooled article x category 0/1 decisions for multi-response, and the counts for count
-variables. It measures consistency, not exact agreement: it stays high when one coder is systematically higher.
+`variable_agreement.png/.pdf` (per variable, each coder vs the reference: percent agreement and Krippendorff's α, each
+with its bootstrap 95% CI) and `category_agreement.png/.pdf` (every categorical variable, per category: percent agreement
+and Krippendorff's α on the yes/no decision for each article; α is undefined, and not drawn, where neither coder used the category).
 
 How the indices are computed:
 

@@ -19,10 +19,9 @@ Other models were run on all 450 with the same prompt, e.g.
     article_id, sample_id, human, gpt_chat, gpt6_luna, gpt6_1_terra, gpt6_1_sol   <- ratings, Include = 1 / Exclude = 0
     *_label columns, <model>_reason, <model>_status, metadata          <- for reading, not for alpha
 
-The rating columns are ready for Krippendorff's alpha (nominal) or Cronbach's alpha
-(treat Include/Exclude as 1/0). Rows a model run could not code are empty in its column; a model
-whose run folder does not exist yet is skipped. Also writes reliability_alpha.csv: Krippendorff's
-alpha (nominal) and Cronbach's alpha (raters as items) for every rater pair, for
+The rating columns are ready for Krippendorff's alpha (nominal). Rows a model run could not code are empty in its column; a model
+whose run folder does not exist yet is skipped. Also writes reliability_alpha.csv: percent
+agreement (all raters identical) and Krippendorff's alpha (nominal) for every rater pair, for
 human + gpt_chat + gpt6_luna, and for all raters, with bootstrap 95% CIs, over all 450 cases.
 """
 from __future__ import annotations
@@ -48,14 +47,10 @@ N_BOOT = 1000
 MODEL_RUNS = {"gpt6_luna": "v1_gpt6_luna", "gpt6_1_terra": "v1_gpt6_1_terra", "gpt6_1_sol": "v1_gpt6_1_sol"}
 
 
-def cronbach_alpha(data: np.ndarray) -> float:
-    """Raters x units, complete units only. Raters are the 'items': k/(k-1) * (1 - sum var_i / var_total)."""
+def pct_agree(data: np.ndarray) -> float:
+    """Raters x units, complete units only: share of units on which every rater gave the same code."""
     x = data[:, ~np.isnan(data).any(axis=0)]
-    k = x.shape[0]
-    total_var = x.sum(axis=0).var(ddof=1)
-    if k < 2 or total_var == 0:
-        return np.nan
-    return k / (k - 1) * (1 - x.var(axis=1, ddof=1).sum() / total_var)
+    return float((x == x[0]).all(axis=0).mean()) if x.shape[1] else np.nan
 
 
 def boot_ci(stat, data: np.ndarray, rng) -> tuple[float, float]:
@@ -114,7 +109,7 @@ def main() -> None:
     for name in models:
         print(f"{name} missing: {out[name].isna().sum()}")
 
-    # Krippendorff's alpha (nominal) and Cronbach's alpha (raters as items, Include = 1),
+    # Percent agreement (share of units on which all raters agree) and Krippendorff's alpha (nominal),
     # pairwise, human + gpt_chat + gpt6_luna, and across all raters, with bootstrap 95% CIs
     combos = list(itertools.combinations(raters, 2))
     for c in (("human", "gpt_chat", "gpt6_luna"), tuple(raters)):
@@ -127,12 +122,11 @@ def main() -> None:
         data = np.vstack([vals[r] for r in combo])
         both = ~np.isnan(data).any(axis=0)
         k_lo, k_hi = boot_ci(kripp, data, np.random.default_rng(42))
-        c_lo, c_hi = boot_ci(cronbach_alpha, data, np.random.default_rng(42))
+        a_lo, a_hi = boot_ci(pct_agree, data, np.random.default_rng(42))
         rows.append({
             "raters": " + ".join(combo), "n_units": int(both.sum()),
-            "percent_agreement": float((data[:, both] == data[0, both]).all(axis=0).mean()),
+            "percent_agreement": pct_agree(data), "agree_ci95_low": a_lo, "agree_ci95_high": a_hi,
             "kripp_alpha_nominal": kripp(data), "kripp_ci95_low": k_lo, "kripp_ci95_high": k_hi,
-            "cronbach_alpha": cronbach_alpha(data), "cronbach_ci95_low": c_lo, "cronbach_ci95_high": c_hi,
         })
     res = pd.DataFrame(rows)
     p = run / "reliability_alpha.csv"
