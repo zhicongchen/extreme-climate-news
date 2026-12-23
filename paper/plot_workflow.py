@@ -1,6 +1,6 @@
-"""Draw docs/workflow.png — overview of the news selection + content analysis workflow.
+"""Draw paper/workflow.png — overview of the news selection + content analysis workflow.
 
-    python docs/make_workflow_diagram.py
+    python paper/plot_workflow.py
 """
 
 from pathlib import Path
@@ -67,12 +67,12 @@ W = {k: v[1] for k, v in COLS.items()}
 PY, PH = 60, 16
 band(58, 80, "STEP A  ·  BUILD PROMPTS", C["claude"][1])
 box(X["ns"], PY, W["ns"], PH, "claude", "① Prompt for news selection",
-    "based on  news selection/\n"
+    "based on  docs/news_selection/\n"
     "  • Article_Screening_Criteria.md\n"
     "  • Formal_News_Screening_Prompt.md\n"
     "  • Human_AI_Screening_Disagreements.xlsx", tsize=11, bsize=8.8)
 box(X["ca"], PY, W["ca"], PH, "claude", "② Prompt for content analysis",
-    "based on  content anlysis/\n"
+    "based on  docs/content_coding/\n"
     "  • Codebook Draft.docx\n"
     "  • climate-media-llm-coding/\n"
     "     codebook, prompt template,\n"
@@ -89,12 +89,12 @@ box(X["ns"], RY, W["ns"], RH, "openai", "③ Run news selection",
     "each article + prompt ①\n→ include / exclude + reason\n\npython run.py code --task news_selection",
     tsize=11, bsize=8.8, tag="with the OpenAI API")
 box(X["sel"], RY, W["sel"], RH, "output", "Selected news",
-    "runs/\n<screening run>/\nselected articles\n(decision = include)", tsize=11, bsize=8.8)
+    "runs/news_selection/\nrun_<N>/prompts/\nselected articles\n(decision = include)", tsize=11, bsize=8.8)
 box(X["ca"], RY, W["ca"], RH, "openai", "④ Run content analysis",
-    "each selected article + prompt ②\n→ codes per variable + rationale\n\npython run.py code",
+    "each selected article + prompt ②\n→ codes per variable + rationale\n\npython run.py code --task content_coding",
     tsize=11, bsize=8.8, tag="with the OpenAI API")
 box(X["res"], RY, W["res"], RH, "output", "Coding results",
-    "runs/\n<coding run>/\nresults.jsonl\ncoded.csv", tsize=11, bsize=8.8)
+    "runs/content_coding/\nrun_<N>/prompts/\nresults.jsonl\ncoded.csv", tsize=11, bsize=8.8)
 
 # prompts feed their runs
 for k in ("ns", "ca"):

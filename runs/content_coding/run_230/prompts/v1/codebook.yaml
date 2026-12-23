@@ -1,7 +1,7 @@
 # Machine-readable codebook for LLM-assisted content analysis.
 #
 # Structured transcription of original/codebook_v0.4_pilot.md (from
-# content anlysis/climate-media-llm-coding). The model reads the Markdown
+# docs/content_coding/climate-media-llm-coding). The model reads the Markdown
 # codebook VERBATIM (task.yaml: codebook_text) and is constrained by the
 # upstream JSON schema; this file adds what those cannot express, for:
 #   * post-hoc quality checks              (codes/qc.py)

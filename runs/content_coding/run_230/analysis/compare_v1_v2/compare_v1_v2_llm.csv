@@ -1,0 +1,13 @@
+﻿variable,alpha_v1,alpha_v2
+weather_event,0.9252,0.8701
+issue_frame,0.8787,0.8300
+climate_change_linkage,0.8295,0.8805
+political_actor_mentions,0.9444,0.9302
+policy_document_mentions,0.8262,0.8923
+news_sources,0.8626,0.8486
+affected_groups,0.7919,0.8240
+impact_domains,0.8875,0.8472
+risk_severity,0.7158,0.7768
+response_type,0.8148,0.8220
+response_efficacy,0.7631,0.7608
+news_tone,0.7049,0.6939

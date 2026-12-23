@@ -1,4 +1,4 @@
-"""Figures for a `validate` report (runs/<group>/validation/).
+"""Figures for a `reliability` report (runs/<task>/run_<N>/analysis/reliability_<version>/).
 
     variable_agreement.png/.pdf   agreement of each coder with the reference, per variable:
                                   percent agreement and Krippendorff's alpha, each with its
@@ -75,7 +75,7 @@ def _meta(vdir: Path) -> dict:
         return {}
 
 
-def plot_validation(task: Task, vdir: Path, thresholds: Optional[dict] = None, title: str = "") -> list[Path]:
+def plot_reliability(task: Task, vdir: Path, thresholds: Optional[dict] = None, title: str = "") -> list[Path]:
     vdir = Path(vdir)
     vs = pd.read_csv(vdir / "variable_summary.csv")
     meta = _meta(vdir)

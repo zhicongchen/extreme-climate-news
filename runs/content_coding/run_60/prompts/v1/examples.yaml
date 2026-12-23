@@ -1,0 +1,38 @@
+# Few-shot examples (optional). Each example is sent to the model as a
+# user turn (the article, rendered with task.yaml:user_template) followed by
+# an assistant turn (the expected JSON). Leave the list empty for zero-shot.
+#
+# Rules:
+#   * Use researcher-adjudicated codes only.
+#   * NEVER reuse an example article in a validation sample: `sample`
+#     automatically excludes every article_id listed here.
+#   * `output` must satisfy the JSON schema; `build-prompt` checks this.
+#   * Bump task.yaml:version after any change.
+#
+# Example entry (ILLUSTRATIVE values, not adjudicated codes; remove the leading "# " to activate):
+#
+# - article_id: "JDC-00014"
+#   headline: "梁鸿细促完善酷热天气下停工停课标准"
+#   text: |
+#     【本报讯】立法议员梁鸿细表示……
+#   output:
+#     global_id: "JDC-00014"
+#     rationale:
+#       weather_event: "..."
+#       # ... one entry per variable
+#     codes:
+#       weather_event: ["Extreme Heat"]
+#       issue_frame: ["Public health", "Governance", "Morality"]
+#       climate_change_linkage: "General linkage"
+#       political_actor_mentions: 2
+#       policy_document_mentions: 2
+#       news_sources: ["Politicians"]
+#       affected_groups: ["Workers", "Children"]
+#       impact_domains: ["Health", "Social"]
+#       risk_severity: "Moderate"
+#       response_type: ["Risk reduction", "Preparedness"]
+#       response_efficacy: "Negative"
+#       news_tone: "Negative"
+#     uncertainty_flags: []
+
+examples: []

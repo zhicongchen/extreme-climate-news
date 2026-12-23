@@ -162,7 +162,7 @@ def is_question_sheet(df: pd.DataFrame) -> bool:
 def normalize_question_sheet(task: Task, df: pd.DataFrame, name: str = "") -> tuple[pd.DataFrame, list[str]]:
     """Rename the columns of a binary human-coding workbook to the canonical wide format.
 
-    The workbook (e.g. docs/Extreme_Weather_Human_Coding_230_Binary.xlsx, one sheet per
+    The workbook (e.g. docs/content_coding/Extreme_Weather_Human_Coding_230_Binary.xlsx, one sheet per
     coder) labels columns by codebook question number:
         Global_ID                               -> article_id
         Q3 Climate Change Linkage               -> climate_change_linkage

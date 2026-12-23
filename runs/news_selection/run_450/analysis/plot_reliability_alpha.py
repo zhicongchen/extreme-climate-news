@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Forest plot of reliability_alpha.csv (written by merge_screening_ratings.py).
 
-    python news_selection/runs/pilot_450/plot_reliability_alpha.py      (from the repository root)
+    python runs/news_selection/run_450/analysis/plot_reliability_alpha.py      (from the repository root)
 
 Two panels over all 450 cases: percent agreement and Krippendorff's alpha (nominal). Each rater
 combination is a dot with its bootstrap 95% CI. Dashed lines mark Krippendorff's thresholds from config.yaml
@@ -18,7 +18,7 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import PercentFormatter
 
 RUN = Path(__file__).resolve().parent
-ROOT = RUN.parents[2]
+ROOT = RUN.parents[3]
 
 NAMES = {"human": "Human", "gpt_chat": "GPT (chat)", "gpt6_luna": "GPT-6 Luna", "gpt6_1_terra": "GPT-6.1 Terra", "gpt6_1_sol": "GPT-6.1 Sol"}
 MEASURES = [("agree", "Percent agreement"), ("kripp", "Krippendorff's α (nominal)")]
@@ -45,7 +45,7 @@ def main() -> None:
     df = pd.read_csv(RUN / "reliability_alpha.csv")
     df["rater_list"] = df["raters"].str.split(" + ", regex=False)
     df = df.iloc[sorted(range(len(df)), key=lambda i: order_key(df["rater_list"].iloc[i]))].reset_index(drop=True)
-    thr = yaml.safe_load((ROOT / "config.yaml").read_text()).get("validation", {})
+    thr = yaml.safe_load((ROOT / "config.yaml").read_text()).get("reliability", {})
     n = int(df["n_units"].max())
     est = {"kripp": "kripp_alpha_nominal", "agree": "percent_agreement"}
     lo = min(df[f"{m}_ci95_low"].min() for m, _ in MEASURES)

@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "properties": {
+    "article_id": {
+      "type": "string"
+    },
+    "codes": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "Include",
+            "Exclude"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision",
+        "reason"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "article_id",
+    "codes"
+  ],
+  "additionalProperties": false
+}

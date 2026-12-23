@@ -1,0 +1,57 @@
+# Task: full-text content analysis of included news articles.
+#
+# Built on docs/content_coding/climate-media-llm-coding:
+#   * that project's codebook, system instructions, output instructions and JSON
+#     schema are read VERBATIM from docs/. None of its code is imported and nothing
+#     in it is modified. run.py warns if one of them changed since build-prompt.
+#   * the input data is that project's Phase 1 normalized dataset, so every
+#     result carries its stable Include_ID (INC-0001 ...).
+#
+# `version` is THIS workflow's prompt version (upstream prompt_version is
+# recorded separately). Bump it whenever anything that reaches the model
+# changes: the upstream documents, additions/, examples.yaml, user_template.
+
+name: content_coding
+version: "2"                # design of v1 with codebook v0.5 (Codebook Draft_v5.docx)
+description: "Multi-dimensional coding of extreme-weather news (12 variables, codebook v0.5)."
+
+# --- prompt parts (system message, in this order) -------------------------
+instructions: ../../../../../docs/content_coding/climate-media-llm-coding/prompts/system_instructions.txt        # verbatim
+codebook_text: ../../../../../docs/content_coding/climate-media-llm-coding/codebook/codebook_v0.5_pilot.md        # embedded verbatim
+output_instructions: ../../../../../docs/content_coding/climate-media-llm-coding/prompts/output_instructions.txt # verbatim
+additions: [additions/rationale.md]                   # appended only if include_rationale
+examples: examples.yaml                               # few-shot user/assistant turns (empty = zero-shot)
+
+# --- output contract -------------------------------------------------------
+schema: ../../../../../docs/content_coding/climate-media-llm-coding/schemas/coding_output_v0.5.schema.json  # upstream schema with the v0.5 category labels (rationale inserted if enabled)
+output_id_field: global_id                  # as in the upstream schema
+codebook: codebook.yaml                     # structured copy for QC, coding sheets, reliability;
+                                            # checked against the schema + codebook text at load
+include_rationale: true
+include_uncertainty_flags: true
+
+# User message = the ARTICLE section of the upstream prompts/prompt_template.txt. It is
+# sent separately from the (identical-for-every-article) system message so
+# OpenAI's prompt caching can reuse the long prefix.
+user_template: |
+  ===== ARTICLE =====
+
+  Article ID: {article_id}
+  Headline: {headline}
+
+  Full text:
+  {text}
+
+# --- data: climate-media-llm-coding Phase 1 output ---------------------------
+data:
+  path: "docs/content_coding/climate-media-llm-coding/data/processed/Included articles_1475_normalized.csv"
+  id: std_article_id          # = Global_ID
+  headline: std_title
+  text: std_text
+  meta: [std_include_id, std_region, std_outlet, std_publication_date]
+  rename: {std_include_id: include_id, std_region: region, std_outlet: outlet, std_publication_date: publication_date}
+  strata: [region, outlet]
+  # Without the Phase 1 output, read the screening workbook directly instead:
+  #   path: "docs/news_selection/Included_Articles_1476_With_Policies.xlsx"
+  #   id: Global_ID / headline: Headline / text: Full_Text
+  #   meta: [Region, Newspaper, Publication_Date]  rename: {}  strata: [Region, Newspaper]

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Compare screening prompt v1 (docs-based) with v2 (criterion checklist) on the full 450-article pilot.
 
-    python news_selection/runs/pilot_450/compare_v1_v2.py      (from the repository root)
+    python runs/news_selection/run_450/analysis/compare_v1_v2.py      (from the repository root)
 
-Each model coded the same 450 articles (sample/ids.csv) with both prompts:
+Each model coded the same 450 articles (../samples/ids.csv) with both prompts:
     v1  merged_results.csv (<model>_label), built by merge_screening_ratings.py
-    v2  v2_<model>/coded.csv, e.g.
-        python run.py code --task news_selection/v2 --sample pilot_450 \
-            --run-name pilot_450/v2_gpt6_1_terra --model gpt-6.1-terra
+    v2  ../prompts/v2/<model>/coded.csv, e.g.
+        python run.py code --task news_selection/run_450/v2 \
+            --run-name gpt6_1_terra --model gpt-6.1-terra
 Every comparison is between the human coder and one rater; models are not compared with each
 other. The earlier AI screening (gpt_chat, from the comparison workbook) has no v2 and is a
 reference only. Krippendorff's alpha (nominal) with bootstrap 95% CIs uses the same method,
@@ -36,8 +36,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-HERE = Path(__file__).resolve().parent            # news_selection/runs/pilot_450/
-ROOT = HERE.parents[2]                             # repository root
+HERE = Path(__file__).resolve().parent            # runs/news_selection/run_450/analysis/
+ROOT = HERE.parents[3]                             # repository root
+RUN = HERE.parent                                  # runs/news_selection/run_450/
 sys.path.insert(0, str(ROOT))
 from codes.metrics import krippendorff_alpha  # noqa: E402
 
@@ -102,16 +103,16 @@ def describe(name: str, prompt: str, h: pd.Series, r: pd.Series, extra: pd.DataF
 
 
 def main() -> None:
-    ids = pd.read_csv(HERE / "sample" / "ids.csv")["article_id"]
+    ids = pd.read_csv(RUN / "samples" / "ids.csv")["article_id"]
     merged = pd.read_csv(HERE / "merged_results.csv", encoding="utf-8-sig").set_index("article_id").reindex(ids)
     human = merged["human_label"]
 
     v1 = {m: merged[f"{m}_label"] for m in MODELS}
     v2, v2_full = {}, {}
     for m in MODELS:
-        p = HERE / f"v2_{m}" / "coded.csv"
+        p = RUN / "prompts" / "v2" / m / "coded.csv"
         if not p.exists():
-            print(f"[skip] no v2 run for {m} ({p.parent.name}/)")
+            print(f"[skip] no v2 run for {m} (prompts/v2/{m}/)")
             continue
         c = pd.read_csv(p).set_index("article_id").reindex(ids)
         v2[m], v2_full[m] = c["decision"], c

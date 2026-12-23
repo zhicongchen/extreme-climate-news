@@ -1,4 +1,4 @@
-# Global settings. Task-specific settings live in tasks/<task>/task.yaml.
+# Global settings. Task-specific settings live in runs/<task>/run_<N>/prompts/<version>/task.yaml.
 
 openai:
   # Pin a DATED snapshot where one exists (the model actually used is also
@@ -17,13 +17,13 @@ openai:
   max_retries: 5              # SDK retries with exponential backoff (429 / 5xx)
   extra_body: {}              # any additional chat.completions parameters
 
-# Outputs are written inside each task folder (<task>/):
-#   prompts/<version>/build/      build-prompt output
-#   runs/<sample>/sample/         `sample` / `import-human` output (ids + human coding sheets)
-#   runs/<sample>/<version>_<model>/  one LLM run (--run-name <sample>/<version>_<model>)
-#   runs/<sample>/validation/     `validate` report, next to the runs it compares
+# Where outputs are written: runs/<task>/run_<N>/ (<task> = news_selection or content_coding)
+#   samples/                       `sample` / `import-human` output (ids, human coding sheets, README.md)
+#   prompts/<version>/build/       build-prompt output
+#   prompts/<version>/<model>/     one LLM run (--task <task>/run_<N>/<version> --run-name <model>)
+#   analysis/reliability_<version>/  `reliability` report
 
-validation:
+reliability:
   acceptable: 0.80            # Krippendorff (2004): alpha >= .800 -> reliable
   tentative: 0.667            # .667 <= alpha < .800 -> tentative conclusions only
   bootstrap: 1000             # resamples for 95% CIs (0 = off)

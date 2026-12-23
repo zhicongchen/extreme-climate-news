@@ -1,0 +1,27 @@
+{
+  "task": "screening",
+  "task_version": "3",
+  "codebook_version": "2.4",
+  "prompt_sha256": "0ba77b3bbd05d0c44db7851104a98f243ed883a12fe8c7e6f3401d06b6c8a73d",
+  "model": "gpt-6.1-terra",
+  "openai_config": {
+    "model": "gpt-6.1-terra",
+    "temperature": 0,
+    "top_p": null,
+    "seed": 20261202,
+    "reasoning_effort": null,
+    "reasoning_model_prefixes": [
+      "o1",
+      "o3",
+      "o4",
+      "gpt-5",
+      "gpt-6"
+    ],
+    "max_completion_tokens": 16000,
+    "max_workers": 2,
+    "timeout": 600,
+    "max_retries": 5,
+    "extra_body": {}
+  },
+  "created": "2026-12-23T14:30:01+00:00"
+}

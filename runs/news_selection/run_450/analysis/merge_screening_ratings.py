@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Merge earlier human / AI screening decisions with a new screening run.
 
-    python news_selection/runs/pilot_450/merge_screening_ratings.py      (from the repository root)
+    python runs/news_selection/run_450/analysis/merge_screening_ratings.py      (from the repository root)
 
-Works on the folder it sits in, so it needs no API access and no run name.
+Works on the v1 runs of this run folder (../prompts/v1/<model>/), so it needs no API access.
 
-Reads  sample/input_cases.csv  (article_id, Sample_ID, Human_Decision, AI_Decision, Agreement,
+Reads  ../samples/input_cases.csv  (article_id, Sample_ID, Human_Decision, AI_Decision, Agreement,
 AI_Exclusion_Criterion, in_pilot_97; built from Human_AI_Screening_Comparison_450.xlsx) and
-the coded.csv of every model run listed in MODEL_RUNS (one subfolder per prompt version and model:
-v1_gpt6_luna/, v1_gpt6_1_terra/, v1_gpt6_1_sol/, ...), and writes merged_results.csv and reliability_alpha.csv here:
+the coded.csv of every model run listed in MODEL_RUNS (one subfolder per model:
+gpt6_luna/, gpt6_1_terra/, gpt6_1_sol/, ...), and writes merged_results.csv and reliability_alpha.csv here:
 
 The gpt6_luna ratings of the 97 cases in in_pilot_97 come from the earlier pilot_97_disagreement
-run (same prompt hash and model); the other 353 were coded later into v1_gpt6_luna/results.jsonl.
+run (same prompt hash and model); the other 353 were coded later into ../prompts/v1/gpt6_luna/results.jsonl.
 Other models were run on all 450 with the same prompt, e.g.
-    python run.py code --task news_selection/v1 --sample pilot_450 \
-        --run-name pilot_450/v1_gpt6_1_terra --model gpt-6.1-terra
+    python run.py code --task news_selection/run_450/v1 \
+        --run-name gpt6_1_terra --model gpt-6.1-terra
 
     article_id, sample_id, human, gpt_chat, gpt6_luna, gpt6_1_terra, gpt6_1_sol   <- ratings, Include = 1 / Exclude = 0
     *_label columns, <model>_reason, <model>_status, metadata          <- for reading, not for alpha
@@ -34,8 +34,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-RUN = Path(__file__).resolve().parent       # news_selection/runs/pilot_450/
-ROOT = RUN.parents[2]                        # repository root
+RUN = Path(__file__).resolve().parent       # runs/news_selection/run_450/analysis/
+PROMPT = RUN.parent / "prompts" / "v1"
+ROOT = RUN.parents[3]                        # repository root
 sys.path.insert(0, str(ROOT))
 from codes.task import load_task  # noqa: E402
 from codes.data import load_articles  # noqa: E402
@@ -43,8 +44,8 @@ from codes.metrics import krippendorff_alpha  # noqa: E402
 
 CODE = {"Include": 1, "Exclude": 0}
 N_BOOT = 1000
-# rater column -> run subfolder holding its coded.csv (python run.py code --run-name pilot_450/<subfolder>)
-MODEL_RUNS = {"gpt6_luna": "v1_gpt6_luna", "gpt6_1_terra": "v1_gpt6_1_terra", "gpt6_1_sol": "v1_gpt6_1_sol"}
+# rater column -> run subfolder holding its coded.csv (python run.py code --run-name <subfolder>)
+MODEL_RUNS = {"gpt6_luna": "gpt6_luna", "gpt6_1_terra": "gpt6_1_terra", "gpt6_1_sol": "gpt6_1_sol"}
 
 
 def pct_agree(data: np.ndarray) -> float:
@@ -62,17 +63,17 @@ def boot_ci(stat, data: np.ndarray, rng) -> tuple[float, float]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--task", default="news_selection/v1")
+    ap.add_argument("--task", default="news_selection/run_450/v1")
     a = ap.parse_args()
 
     run = RUN
-    cases = pd.read_csv(run / "sample" / "input_cases.csv", dtype=str)
+    cases = pd.read_csv(RUN.parent / "samples" / "input_cases.csv", dtype=str)
     arts = load_articles(load_task(a.task))
     master = arts.set_index("article_id")
 
     models = {}
     for name, sub in MODEL_RUNS.items():
-        p = run / sub / "coded.csv"
+        p = PROMPT / sub / "coded.csv"
         if not p.exists():
             print(f"[skip] {name}: {p} not found")
             continue

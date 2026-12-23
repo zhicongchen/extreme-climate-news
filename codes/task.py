@@ -10,12 +10,15 @@ from typing import Any, Optional
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]          # repository root
-# Each task is a top-level folder of the repository (news_selection/, content_coding/)
-# holding sources/ (verbatim research documents), prompts/ with one folder per
-# prompt version (prompts/v1/, prompts/v2/, ...: task.yaml inside, build-prompt
-# output in its build/), and runs/ with one folder per set of articles:
-# runs/<sample>/sample/ (ids + human coding), runs/<sample>/<version>_<model>/
-# (LLM runs) and runs/<sample>/validation/ (validate reports).
+# docs/ and runs/ each have one subfolder per task (news_selection/, content_coding/):
+#   docs/<task>/                              research documents (codebook, criteria), read verbatim
+#   runs/<task>/run_<N>/                      everything about one set of N articles:
+#     samples/                                ids.csv, human coding, README.md (where the N come from and how)
+#     prompts/<version>/                      task.yaml + prompt parts; build-prompt output in build/
+#     prompts/<version>/<model>/              one LLM run
+#     analysis/                               reliability reports (reliability_<version>/), comparisons, figures
+# A new run_<N> gets its own copy of the prompt; the prompt fingerprint shows whether two copies are the same.
+RUNS = ROOT / "runs"
 
 CODED_TYPES = ("single", "multi", "count")           # compared in reliability analysis
 ALL_TYPES = CODED_TYPES + ("text",)
@@ -119,33 +122,42 @@ class Task:
         return self.cfg.get("output_id_field", "article_id")
 
     @property
-    def family_dir(self) -> Path:
-        """<task>/ (holds sources/, prompts/<version>/ and the task's outputs)."""
+    def runs_dir(self) -> Path:
+        """runs/<task>/run_<N>/prompts/<version>/: the LLM runs are subfolders next to the prompt files."""
+        return self.dir
+
+    @property
+    def run_dir(self) -> Path:
+        """runs/<task>/run_<N>/: samples/, prompts/ and analysis/ of one set of articles."""
         return self.dir.parent.parent
 
     @property
-    def sources_dir(self) -> Path:
-        """Verbatim research documents shared by all versions of the task."""
-        return self.family_dir / "sources"
+    def samples_dir(self) -> Path:
+        return self.run_dir / "samples"
 
     @property
-    def slug(self) -> str:
-        """e.g. "news_selection/v2": the --task value."""
-        return f"{self.family_dir.name}/{self.dir.name}"
+    def analysis_dir(self) -> Path:
+        return self.run_dir / "analysis"
+
+    @property
+    def family(self) -> str:
+        """Task folder name, e.g. "news_selection" (the same under docs/ and runs/)."""
+        return self.run_dir.parent.name
 
     @property
     def version_label(self) -> str:
-        """Name of the version folder, e.g. "v2" (used for run names)."""
+        """Name of the version folder, e.g. "v2"."""
         return self.dir.name
 
     @property
-    def build_dir(self) -> Path:
-        """<task>/prompts/<version>/build/: build-prompt output (generated, never edited)."""
-        return self.dir / "build"
+    def slug(self) -> str:
+        """e.g. "news_selection/run_450/v2": the --task value."""
+        return f"{self.family}/{self.run_dir.name}/{self.version_label}"
 
-    def out_dir(self, kind: str) -> Path:
-        """<task>/<kind>/ of this task, e.g. runs."""
-        return self.family_dir / kind
+    @property
+    def build_dir(self) -> Path:
+        """build/ in the prompt folder: build-prompt output (generated, never edited)."""
+        return self.dir / "build"
 
     @property
     def id_in_prompt(self) -> bool:
@@ -215,39 +227,26 @@ def _parse_variable(d: dict) -> Variable:
     return v
 
 
-def _versions(family: Path) -> list[Path]:
-    """Version folders of a task: <task>/prompts/<version>/ holding task.yaml."""
-    pdir = family / "prompts"
-    if not pdir.is_dir():
-        return []
-    return sorted((d for d in pdir.iterdir() if d.is_dir() and (d / "task.yaml").exists()), key=lambda d: d.name)
-
-
 def resolve_task_dir(name_or_path: str) -> Path:
-    """A task is a version folder holding task.yaml: <task>/prompts/<version>/.
+    """Folder holding a prompt version's task.yaml: runs/<task>/run_<N>/prompts/<version>/.
 
-    Accepts "news_selection/v2", a path to such a folder, or a bare task name when
-    that task has exactly one version (e.g. "content_coding").
+    Accepts "<task>/run_<N>/<version>" (e.g. "news_selection/run_450/v2"), a path to such a
+    folder, or a shorter name that fits exactly one of them ("news_selection/v2").
     """
     p = Path(name_or_path)
     if p.is_dir() and (p / "task.yaml").exists():
         return p.resolve()
-    parts = Path(name_or_path).parts
-    if len(parts) == 2:                              # "<task>/<version>"
-        v = ROOT / parts[0] / "prompts" / parts[1]
-        if (v / "task.yaml").exists():
-            return v
-    p = ROOT / name_or_path
-    if len(parts) == 1 and p.is_dir():
-        versions = _versions(p)
-        if len(versions) == 1:
-            return versions[0]
-        if versions:
-            raise FileNotFoundError(
-                f"Task {name_or_path!r} has several versions; name one: "
-                + ", ".join(f"{name_or_path}/{v.name}" for v in versions))
-    available = sorted(f"{f.name}/{v.name}" for f in ROOT.iterdir() if f.is_dir() for v in _versions(f))
-    raise FileNotFoundError(f"Task {name_or_path!r} not found. Available: {available}")
+    found = {}
+    for f in sorted(RUNS.glob("*/*/prompts/*/task.yaml")):
+        d = f.parent
+        found[(d.parents[2].name, d.parents[1].name, d.name)] = d
+    parts = p.parts
+    hits = [k for k in found if parts and k[0] == parts[0] and set(parts[1:]) <= set(k[1:])]
+    if len(hits) == 1:
+        return found[hits[0]]
+    if hits:
+        raise SystemExit(f"--task {name_or_path!r} fits several prompts; name one: " + ", ".join("/".join(k) for k in hits))
+    raise SystemExit(f"--task {name_or_path!r} not found. Available: " + ", ".join("/".join(k) for k in found))
 
 
 def load_task(name_or_path: str) -> Task:

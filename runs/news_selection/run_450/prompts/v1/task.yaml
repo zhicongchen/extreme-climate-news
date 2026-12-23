@@ -2,8 +2,8 @@
 # Version 1: the prompt is taken directly from docs/ (Formal News Screening
 # Prompt v1.1) without changes. Earlier label: 1.1.0.
 #
-# ../../sources/Formal_News_Screening_Prompt_v1.1_system.md is the verbatim "SYSTEM / INSTRUCTIONS" payload of
-# news selection/Formal_News_Screening_Prompt_v1.1.md (criteria + 13 few-shot
+# Formal_News_Screening_Prompt_v1.1_system.md is the verbatim "SYSTEM / INSTRUCTIONS" payload of
+# docs/news_selection/Formal_News_Screening_Prompt_v1.1.md (criteria + 13 few-shot
 # examples), so the codebook is NOT re-rendered into the prompt
 # (render_codebook: false). Rule E1 (length) is applied in Python before any
 # API call (prefilter), exactly as the screening prompt requires.
@@ -13,7 +13,7 @@ version: "1"                # = Formal News Screening Prompt v1.1, verbatim
 description: "Include/Exclude screening with Screening Criteria v2.3 (v1: formal prompt v1.1 from docs/)."
 
 codebook: codebook.yaml
-instructions: ../../sources/Formal_News_Screening_Prompt_v1.1_system.md
+instructions: Formal_News_Screening_Prompt_v1.1_system.md
 render_codebook: false
 output_instructions: null
 examples: null
@@ -33,7 +33,7 @@ prefilter:
   codes: {decision: "Exclude", reason: "E1: Full_Text has fewer than 100 non-whitespace characters (applied programmatically)."}
 
 data:
-  path: "rawdata/Merged_Deduplicated_9Newspapers_v2.3_Provisional.xlsx"   # identical copy of docs/news selection/
+  path: "rawdata/Merged_Deduplicated_9Newspapers_v2.3_Provisional.xlsx"   # identical copy of docs/news_selection/
   sheet: Merged_Final
   id: Global_ID
   headline: Headline

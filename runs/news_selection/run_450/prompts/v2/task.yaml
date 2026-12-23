@@ -21,7 +21,7 @@ description: "Include/Exclude screening, criteria v2.3, criterion checklist with
 
 # --- prompt parts (system message, in this order) -------------------------
 instructions: instructions.md
-codebook_text: ../../sources/Article_Screening_Criteria_v2.3.md     # verbatim criteria, no examples
+codebook_text: ../../../../../docs/news_selection/Article_Screening_Criteria_v2.3.md     # verbatim criteria, no examples
 codebook_notes: [operational_notes.md]                          # DRAFT, for researcher review
 output_instructions: output_instructions.md
 examples: examples.yaml

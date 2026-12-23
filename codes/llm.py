@@ -288,7 +288,7 @@ def batch_submit(files: list[Path], run_dir: Path, ocfg: dict, client=None) -> N
         with p.open("rb") as f:
             up = client.files.create(file=f, purpose="batch")
         b = client.batches.create(input_file_id=up.id, endpoint="/v1/chat/completions", completion_window="24h",
-                                  metadata={"run": run_dir.name, "file": p.name})
+                                  metadata={"run": "/".join(run_dir.parts[-5:]), "file": p.name})
         log.append({"batch_id": b.id, "input_file": p.name, "input_file_id": up.id, "submitted": _now(), "collected": False})
         print(f"Submitted {p.name} -> {b.id}")
     _save_batch_log(run_dir, log)
@@ -350,17 +350,6 @@ def batch_collect(task: Task, run_dir: Path, ocfg: dict, client=None) -> None:
 # Run folder: manifest + flattened outputs
 # ---------------------------------------------------------------------------
 
-def _upstream_info(task: Task) -> Optional[dict]:
-    from .upstream import load_manifest
-
-    man = load_manifest(task)
-    if not man:
-        return None
-    return {"source_repo": man.get("source_repo"), "source_git_head": man.get("source_git_head"),
-            "snapshot_date": man.get("snapshot_date"), "upstream_prompt_version": man.get("upstream_prompt_version"),
-            "files_sha256": {k: v["sha256"] for k, v in man["files"].items()}}
-
-
 def init_run_dir(task: Task, run_dir: Path, ocfg: dict, force: bool = False) -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
     fp = prompt_fingerprint(task)
@@ -378,7 +367,6 @@ def init_run_dir(task: Task, run_dir: Path, ocfg: dict, force: bool = False) -> 
         "task_version": task.version,
         "codebook_version": task.codebook.get("version"),
         "prompt_sha256": fp,
-        "upstream": _upstream_info(task),
         "model": ocfg.get("model"),
         "openai_config": {k: v for k, v in ocfg.items()},
         "created": _now(),

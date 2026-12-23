@@ -1,0 +1,15 @@
+{
+  "task": "screening",
+  "task_version": "3",
+  "codebook_version": "2.4",
+  "prompt_sha256": "0ba77b3bbd05d0c44db7851104a98f243ed883a12fe8c7e6f3401d06b6c8a73d",
+  "created": "2026-12-23T22:21:10",
+  "n_articles": 7212,
+  "tokens_estimate": {
+    "static_prefix_per_request": 16779,
+    "article_mean": 833.3,
+    "article_max": 23519,
+    "input_total_all_articles": 127019684,
+    "output_per_request_rough": 250
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "task": "content_coding",
+  "task_version": "2",
+  "codebook_version": "0.5",
+  "prompt_sha256": "f2e52fce4cb4878e195fbbf872cbcf46644c14991b00f8636865a40c5240dabc",
+  "created": "2026-12-23T22:53:43",
+  "n_articles": 1476,
+  "tokens_estimate": {
+    "static_prefix_per_request": 3766,
+    "article_mean": 728.9,
+    "article_max": 20994,
+    "input_total_all_articles": 6634443,
+    "output_per_request_rough": 900
+  }
+}
